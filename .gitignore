@@ -1,8 +1,17 @@
 ### Dependencies & Caches ###
 node_modules/
 .vite/
+.cache/
+.tmp/
 .eslintcache
 *.tsbuildinfo
+vite.config.*.timestamp-*
+
+### Prevent Mixed Lockfiles (Repo uses npm) ###
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
 
 ### Build & Test Outputs ###
 dist/
@@ -11,8 +20,7 @@ coverage/
 
 ### Local Env & Secrets ###
 .env
-.env.local
-.env.*.local
+.env.*
 *.local
 !.env.example
 
