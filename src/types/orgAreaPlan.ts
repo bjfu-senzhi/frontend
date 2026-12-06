@@ -232,6 +232,15 @@ export interface TaskSaveRequest {
   sites?: SurveySiteSaveRequest[];
 }
 
+export interface TaskReassignRequest {
+  executorId: number;
+  reason: string;
+}
+
+export interface TaskCancelRequest {
+  reason: string;
+}
+
 export interface OrganizationQuery extends PageQuery {
   keyword?: string;
   status?: ActiveStatus;
