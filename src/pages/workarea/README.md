@@ -3,7 +3,7 @@
 - **归属模块**：M7（`feature-org-area-plan`）
 - **对应后端包**：`edu.bjfu.senzhi.backend.module.workarea`
 - **双端路由前缀**：桌面端 `/field/areas`、`/field/areas/:id`；移动端 `/m/field/areas`、`/m/field/areas/:id`
-- **当前状态**：仅建立目录结构与说明，暂未生成代码。
+- **当前状态**：已实现名录、边界表单、GeoJSON 预览、分区和版本信息页面。
 
 ## 核心页面与交互职责
 
