@@ -1,3 +1,4 @@
+import { FieldRoutes } from '@/routes/modules/fieldExec'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -13,7 +14,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 
 function App() {
   return (
-    <TooltipProvider>
+    <FieldRoutes fallback={<TooltipProvider>
       <main className="flex min-h-screen items-center justify-center bg-background p-6 text-foreground">
         <Card className="w-full max-w-lg">
           <CardHeader>
@@ -26,6 +27,7 @@ function App() {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap items-center gap-3">
+            <a className="underline" href="#/field/export">野外成果验收与统计</a>
             <Button
               onClick={() =>
                 toast.success('森知前端基座组件就绪', {
@@ -40,7 +42,7 @@ function App() {
         </Card>
       </main>
       <Toaster />
-    </TooltipProvider>
+    </TooltipProvider>} />
   )
 }
 
