@@ -3,7 +3,7 @@
 - **归属模块**：M5（`feature-community-notify`）
 - **对应后端包**：`edu.bjfu.senzhi.backend.module.community`
 - **双端路由前缀**：桌面端 `/community`、`/community/:id`、`/community/mine`、`/admin/reviews`；移动端 `/m/community`、`/m/community/:id`、`/m/admin/reviews`
-- **当前状态**：仅建立目录结构与说明，暂未生成代码。
+- **当前状态**：已完成桌面端和移动端社区广场、帖子详情、发布/编辑、个人分享、审核工作台和举报处理页面。
 
 ## 核心页面与交互职责
 
@@ -12,4 +12,4 @@
 
 ## 必查列表与验收要点
 
-- **社区帖子列表、个人分享列表、内容审核与举报列表**：全面复用 `UnifiedDataTable` / `MobileCardList` 复选、批量删除与服务端分页。
+- **社区帖子列表、个人分享列表、内容审核与举报列表**：沿用 shadcn/ui 卡片和表格样式，支持复选、批量删除与服务端分页。
