@@ -3,7 +3,7 @@
 - **归属模块**：M5（`feature-community-notify`）
 - **对应后端包**：`edu.bjfu.senzhi.backend.module.notification`
 - **双端路由前缀**：桌面端 `/notifications`；移动端 `/m/notifications`
-- **当前状态**：仅建立目录结构与说明，暂未生成代码。
+- **当前状态**：已完成桌面端和移动端通知中心、未读筛选、批量已读、批量删除与业务详情跳转。
 
 ## 核心页面与交互职责
 
