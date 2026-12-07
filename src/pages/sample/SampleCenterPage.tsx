@@ -188,7 +188,7 @@ export function SampleCenterPage({ mobile = false }: SampleCenterPageProps) {
       key: 'type',
       header: '介质',
       cell: (row) => (
-        <Badge variant="outline">
+        <Badge variant="outline" className="gap-1 whitespace-nowrap">
           {row.sampleType === 'IMAGE' ? <Images className="size-3" /> : <AudioLines className="size-3" />}
           {row.sampleTypeName}
         </Badge>
@@ -243,7 +243,9 @@ export function SampleCenterPage({ mobile = false }: SampleCenterPageProps) {
         }}
       >
         <SelectTrigger size="sm" className="w-[108px]">
-          <SelectValue placeholder="介质" />
+          <SelectValue>
+            {sampleType === 'ALL' ? '全部介质' : SAMPLE_TYPE_LABELS[sampleType]}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">全部介质</SelectItem>
@@ -264,7 +266,9 @@ export function SampleCenterPage({ mobile = false }: SampleCenterPageProps) {
         }}
       >
         <SelectTrigger size="sm" className="w-[116px]">
-          <SelectValue placeholder="来源" />
+          <SelectValue>
+            {sourceType === 'ALL' ? '全部来源' : SAMPLE_SOURCE_LABELS[sourceType]}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">全部来源</SelectItem>

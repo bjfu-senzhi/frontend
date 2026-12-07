@@ -97,7 +97,9 @@ export function IdentifyHistoryPanel({
         }}
       >
         <SelectTrigger size="sm" className="w-[132px]">
-          <SelectValue placeholder="识别类型" />
+          <SelectValue>
+            {identifyType === 'ALL' ? '全部类型' : IDENTIFY_TYPE_LABELS[identifyType]}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">全部类型</SelectItem>
@@ -117,7 +119,9 @@ export function IdentifyHistoryPanel({
         }}
       >
         <SelectTrigger size="sm" className="w-[116px]">
-          <SelectValue placeholder="状态" />
+          <SelectValue>
+            {status === 'ALL' ? '全部状态' : IDENTIFY_STATUS_LABELS[status]}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ALL">全部状态</SelectItem>

@@ -189,7 +189,7 @@ export function IdentifyPage({ mode = 'IMAGE', mobile = false }: IdentifyPagePro
               }}
             >
               <SelectTrigger className="w-full">
-                <SelectValue />
+                <SelectValue>{IDENTIFY_TYPE_LABELS[identifyType]}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {typeOptions.map((item) => (
