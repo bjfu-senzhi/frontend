@@ -87,6 +87,8 @@ const PAGE_TITLES: Array<[string, string]> = [
   ['/m/community/', '帖子详情'],
   ['/m/notifications', '站内通知'],
   ['/m/identify/audio', '知音辨识'],
+  ['/m/identify', '识图识别'],
+  ['/m/samples', '样本中心'],
   ['/m/knowledge', '知识图谱'],
   ['/m/qa', '知道问答'],
   ['/m/expert', '专家问答'],

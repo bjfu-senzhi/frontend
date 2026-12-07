@@ -1,6 +1,7 @@
 import { Navigate, useLocation, useRoutes } from 'react-router-dom'
 import { authRoutes } from '@/routes/modules/auth'
 import { communityNotifyRoutes } from '@/routes/modules/communityNotify'
+import { identifySampleRoutes } from '@/routes/modules/identifySample'
 import { placeholderRoutes } from '@/routes/modules/placeholders'
 
 function FallbackRedirect() {
@@ -14,6 +15,7 @@ export function AppRoutes() {
   return useRoutes([
     ...authRoutes,
     ...communityNotifyRoutes,
+    ...identifySampleRoutes,
     ...placeholderRoutes,
     { path: '*', element: <FallbackRedirect /> },
   ])
