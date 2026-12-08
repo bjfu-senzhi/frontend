@@ -1,8 +1,9 @@
-import type { RouteObject } from 'react-router-dom'
+import { Link, type RouteObject } from 'react-router-dom'
 import { DesktopLayout } from '@/layouts/DesktopLayout'
 import { MobileLayout } from '@/layouts/MobileLayout'
 import { RequireRoles } from '@/routes/Guard'
 import { ModulePlaceholder } from '@/routes/ModulePlaceholder'
+import { fieldExecRoutes } from './fieldExec'
 
 export const placeholderRoutes: RouteObject[] = [
   {
@@ -55,14 +56,22 @@ export const placeholderRoutes: RouteObject[] = [
       {
         path: '/field',
         element: (
-          <ModulePlaceholder
-            moduleCode="M7 / M8 · 野外作业协同"
-            branch="feature-org-area-plan / feature-field-exec"
-            title="野外调查计划、样方记录与数据导出"
-            description="覆盖单位项目分区规划、WGS84 现场采集、架次验收与导出"
-          />
+          <div className="space-y-3">
+            <ModulePlaceholder
+              moduleCode="M7 / M8 · 野外作业协同"
+              branch="feature-org-area-plan / feature-field-exec"
+              title="野外调查计划、样方记录与数据导出"
+              description="覆盖单位项目分区规划、WGS84 现场采集、架次验收与导出"
+            />
+            <div className="text-center">
+              <Link className="font-medium text-primary underline underline-offset-4" to="/field/export">
+                野外成果验收与统计
+              </Link>
+            </div>
+          </div>
         ),
       },
+      ...fieldExecRoutes(),
       {
         path: '/overview',
         element: (
@@ -132,15 +141,23 @@ export const placeholderRoutes: RouteObject[] = [
       {
         path: '/m/field',
         element: (
-          <ModulePlaceholder
-            mobile
-            moduleCode="M7 / M8 · 野外作业"
-            branch="feature-org-area-plan / feature-field-exec"
-            title="移动端野外作业"
-            description="现场定位采集、任务执行与数据上报"
-          />
+          <div className="space-y-3">
+            <ModulePlaceholder
+              mobile
+              moduleCode="M7 / M8 · 野外作业"
+              branch="feature-org-area-plan / feature-field-exec"
+              title="移动端野外作业"
+              description="现场定位采集、任务执行与数据上报"
+            />
+            <div className="text-center">
+              <Link className="font-medium text-primary underline underline-offset-4" to="/m/field/export">
+                野外成果验收与统计
+              </Link>
+            </div>
+          </div>
         ),
       },
+      ...fieldExecRoutes(true),
       {
         path: '/m/overview',
         element: (
