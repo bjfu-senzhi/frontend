@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Navigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { reportApi } from '@/api/fieldReport'
 import type { Evidence, Revision } from '@/types/fieldReport'
@@ -84,4 +85,13 @@ export default function Acceptance({ taskId, mobile }: { taskId: string; mobile:
         initial={plan.executionType === 'UAV' ? 'SORTIES' : 'SITES'} />
     </>}
   </main>
+}
+
+export function AcceptanceRoute({ mobile }: { mobile: boolean }) {
+  const { taskId } = useParams<'taskId'>()
+  if (!taskId || !/^\d+$/.test(taskId)) {
+    return <Navigate to={mobile ? '/m/field/export' : '/field/export'} replace />
+  }
+
+  return <Acceptance key={taskId} taskId={taskId} mobile={mobile} />
 }
