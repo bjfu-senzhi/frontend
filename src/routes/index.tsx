@@ -1,0 +1,22 @@
+import { Navigate, useLocation, useRoutes } from 'react-router-dom'
+import { authRoutes } from '@/routes/modules/auth'
+import { communityNotifyRoutes } from '@/routes/modules/communityNotify'
+import { identifySampleRoutes } from '@/routes/modules/identifySample'
+import { placeholderRoutes } from '@/routes/modules/placeholders'
+
+function FallbackRedirect() {
+  const location = useLocation()
+  const isMobile =
+    location.pathname === '/m' || location.pathname.startsWith('/m/')
+  return <Navigate to={isMobile ? '/m' : '/'} replace />
+}
+
+export function AppRoutes() {
+  return useRoutes([
+    ...authRoutes,
+    ...communityNotifyRoutes,
+    ...identifySampleRoutes,
+    ...placeholderRoutes,
+    { path: '*', element: <FallbackRedirect /> },
+  ])
+}
