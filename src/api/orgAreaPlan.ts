@@ -29,6 +29,10 @@ interface MemberQuery {
   status?: OrgMember["status"]
 }
 
+/**
+ * 查询单位分页列表。
+ * 最终请求示例：GET /api/field/orgs?page=1&pageSize=10
+ */
 export function listOrganizations(params: OrganizationQuery = {}) {
   return request<PageResult<Organization>>(
     `/field/orgs${toQuery({ ...params })}`,
@@ -194,6 +198,10 @@ export function updateTask(id: number, payload: TaskSaveRequest) {
   })
 }
 
+/**
+ * 发布任务。
+ * 最终请求：POST /api/field/tasks/{id}/publish
+ */
 export function publishTask(id: number) {
   return request<TaskPlan>(`/field/tasks/${id}/publish`, { method: "POST" })
 }

@@ -56,6 +56,7 @@ import {
 import { formatDate } from "./components/M7Utils"
 
 export function OrganizationPage({ mobile = false }: { mobile?: boolean }) {
+  // result 保存后端返回的分页数据；loading 控制加载占位；selected 保存当前勾选的单位 ID。
   const [result, setResult] = useState<PageResult<Organization> | null>(null)
   const [loading, setLoading] = useState(true)
   const [page, setPage] = useState(1)
@@ -66,6 +67,11 @@ export function OrganizationPage({ mobile = false }: { mobile?: boolean }) {
   const [editing, setEditing] = useState<Organization | null | undefined>()
   const [memberOrg, setMemberOrg] = useState<Organization | null>(null)
 
+  /**
+   * 页面加载核心方法。
+   * 它把页码、关键词和状态交给 API，拿到数据后更新 result。
+   * 如果删除后出现空页，会把页码自动退回到上一页。
+   */
   const load = useCallback(async () => {
     setLoading(true)
     try {

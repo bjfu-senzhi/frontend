@@ -1,9 +1,14 @@
+/**
+ * 后端所有接口统一返回 { code, message, data }。
+ * 这个类型只是把这个结构告诉 TypeScript，方便编辑器检查。
+ */
 interface ApiEnvelope<T> {
   code: number
   message: string
   data: T
 }
 
+/** 统一请求错误。页面捕获后可以直接显示 message。 */
 export class ApiError extends Error {
   readonly code: number
   readonly status: number
@@ -26,6 +31,14 @@ function isEnvelope<T>(value: unknown): value is ApiEnvelope<T> {
   )
 }
 
+/**
+ * 统一请求函数。
+ *
+ * 答辩理解：页面不直接调用 fetch，而是统一走这里。
+ * - 自动在路径前补 /api
+ * - credentials: include 负责携带 JSESSIONID
+ * - 把 { code, message, data } 拆开，成功时只返回 data
+ */
 export async function request<T>(
   path: string,
   init: RequestInit = {},
@@ -58,6 +71,7 @@ export async function request<T>(
   return payload.data
 }
 
+/** 把 { page: 1, keyword: '北京' } 变成 ?page=1&keyword=北京。 */
 export function toQuery(
   values: Record<string, string | number | boolean | undefined | null>,
 ): string {
