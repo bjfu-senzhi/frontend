@@ -56,6 +56,7 @@ export function WorkAreaPage({
   mobile?: boolean
   initialAreaId?: number
 }) {
+  // projectId、areaType、status、keyword 是筛选条件；selected 保存当前勾选的区域。
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const initialProjectId = searchParams.get("projectId")
@@ -92,6 +93,10 @@ export function WorkAreaPage({
       )
   }, [])
 
+  /**
+   * 加载作业区列表。
+   * 如果当前页删空，会自动退回上一页，避免停在空白页。
+   */
   const load = useCallback(async () => {
     setLoading(true)
     try {

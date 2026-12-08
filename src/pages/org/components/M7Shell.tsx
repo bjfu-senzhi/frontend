@@ -36,6 +36,7 @@ function isActive(currentPath: string, path: string) {
 export function M7Shell({ children }: M7ShellProps) {
   const navigate = useNavigate()
   const location = useLocation()
+  // 当前地址以 /m/ 开头时使用移动端底部导航，否则使用桌面端顶部导航。
   const mobile = location.pathname.startsWith("/m/")
   const nav = mobile ? mobileNav : desktopNav
 

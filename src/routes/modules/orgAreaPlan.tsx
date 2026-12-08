@@ -32,6 +32,7 @@ function Page({
 
 export function OrgAreaPlanRoutes() {
   return (
+    // 同一个业务页面注册两次：桌面端无 /m 前缀，移动端使用 /m 前缀。
     <Routes>
       <Route
         path="/field/orgs"
@@ -129,6 +130,7 @@ export function OrgAreaPlanRoutes() {
           </Page>
         }
       />
+      {/* 访问不存在的路径时，默认回到单位列表。 */}
       <Route path="*" element={<Navigate to="/field/orgs" replace />} />
     </Routes>
   )

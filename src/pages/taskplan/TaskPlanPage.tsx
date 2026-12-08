@@ -77,9 +77,11 @@ export function TaskPlanPage({
   initialTaskId?: number
   editTask?: boolean
 }) {
+  // 查询条件状态：分页、项目、区域、执行方式、状态和关键词。
   const [searchParams] = useSearchParams()
   const initialProjectId = searchParams.get("projectId")
   const initialWorkAreaId = searchParams.get("workAreaId")
+  // result 是后端返回的分页数据；editing/viewing/actionTask 控制三个业务弹窗。
   const [projects, setProjects] = useState<FieldProject[]>([])
   const [filterAreas, setFilterAreas] = useState<WorkArea[]>([])
   const [result, setResult] = useState<PageResult<TaskPlan> | null>(null)
@@ -127,6 +129,10 @@ export function TaskPlanPage({
       )
   }, [])
 
+  /**
+   * 加载任务列表。
+   * 页面只负责组合查询条件，分页、单位权限和任务范围判断都由后端完成。
+   */
   const load = useCallback(async () => {
     setLoading(true)
     try {
@@ -197,6 +203,10 @@ export function TaskPlanPage({
     }
   }
 
+  /**
+   * 前端只负责发发布请求。
+   * 真正的状态检查、点位校验、快照和事务都在 Java 后端。
+   */
   const publish = async (task: TaskPlan) => {
     if (!window.confirm(`发布任务“${task.name}”？发布后将锁定计划快照。`)) return
     try {
