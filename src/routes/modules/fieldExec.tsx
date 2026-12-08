@@ -1,16 +1,26 @@
-import { useSyncExternalStore } from 'react'
+import type { RouteObject } from 'react-router-dom'
 import FieldExport from '@/pages/export/FieldExport'
-import Acceptance from '@/pages/fieldexec/Acceptance'
+import { AcceptanceRoute } from '@/pages/fieldexec/Acceptance'
+import { RequireAuth } from '@/routes/Guard'
 
-function subscribe(notify: () => void) {
-  window.addEventListener('hashchange', notify)
-  return () => window.removeEventListener('hashchange', notify)
-}
-export function FieldRoutes({ fallback }: {fallback: React.ReactNode}) {
-  const hash = useSyncExternalStore(subscribe, () => window.location.hash.split('?')[0])
-  const mobile = hash.startsWith('#/m/')
-  if (/^#\/(m\/)?field\/export\/?$/.test(hash)) return <FieldExport mobile={mobile}/>
-  const match = hash.match(/^#\/(?:m\/)?field\/acceptance\/(\d+)\/?$/)
-  if (match) return <Acceptance key={match[1]} taskId={match[1]} mobile={mobile}/>
-  return fallback
+export function fieldExecRoutes(mobile = false): RouteObject[] {
+  const prefix = mobile ? '/m/field' : '/field'
+  return [
+    {
+      path: prefix + '/export',
+      element: (
+        <RequireAuth mobile={mobile}>
+          <FieldExport mobile={mobile} />
+        </RequireAuth>
+      ),
+    },
+    {
+      path: prefix + '/acceptance/:taskId',
+      element: (
+        <RequireAuth mobile={mobile}>
+          <AcceptanceRoute mobile={mobile} />
+        </RequireAuth>
+      ),
+    },
+  ]
 }
