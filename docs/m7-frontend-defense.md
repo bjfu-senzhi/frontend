@@ -29,7 +29,8 @@ React 从页面 `#root` 开始挂载 `App`。
 
 - `HashRouter` 提供路由。
 - `TooltipProvider` 提供 shadcn/ui 提示。
-- `OrgAreaPlanRoutes` 注册所有 M7 页面。
+- `AppRoutes` 汇总全组模块路由。
+- `AuthProvider` 提供登录用户和角色状态。
 - `Toaster` 显示成功、失败提示。
 
 HashRouter 的地址形如：
@@ -81,18 +82,23 @@ http://localhost:5173/#/field/orgs
 
 ## 4. 页面框架
 
-文件：`src/pages/org/components/M7Shell.tsx`
+文件：
+
+```text
+src/layouts/DesktopLayout.tsx
+src/layouts/MobileLayout.tsx
+```
 
 作用：
 
 - 桌面端显示顶部导航。
 - 移动端显示底部导航。
-- `useLocation` 判断当前路径是否以 `/m/` 开头。
-- `useNavigate` 点击导航后切换页面。
+- 页面通过 React Router 的 `Outlet` 显示在布局内部。
+- M7 路由文件只声明页面地址，不重复实现公共导航。
 
 答辩说法：
 
-> 桌面端和移动端共用页面与 API，`M7Shell` 根据路由前缀切换导航布局。
+> 桌面端和移动端共用页面与 API，公共布局由 M1 提供，M7 路由只注册自己的页面地址。
 
 ---
 

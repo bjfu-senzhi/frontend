@@ -1,137 +1,127 @@
-import type { ReactNode } from "react"
-import { Navigate, Route, Routes, useParams } from "react-router-dom"
-import { M7Shell } from "@/pages/org/components/M7Shell"
-import { OrganizationPage } from "@/pages/org/OrganizationPage"
-import { ProjectPage } from "@/pages/org/ProjectPage"
-import { TaskPlanPage } from "@/pages/taskplan/TaskPlanPage"
-import { WorkAreaPage } from "@/pages/workarea/WorkAreaPage"
+import type { RouteObject } from 'react-router-dom'
+import { DesktopLayout } from '@/layouts/DesktopLayout'
+import { MobileLayout } from '@/layouts/MobileLayout'
+import { OrganizationPage } from '@/pages/org/OrganizationPage'
+import { ProjectPage } from '@/pages/org/ProjectPage'
+import { TaskPlanPage } from '@/pages/taskplan/TaskPlanPage'
+import { WorkAreaPage } from '@/pages/workarea/WorkAreaPage'
+import { RequireAuth } from '@/routes/Guard'
+import {
+  AreaDetailRoute,
+  TaskPlanDetailRoute,
+} from '@/routes/OrgAreaPlanRouteComponents'
 
-function AreaDetail({ mobile }: { mobile: boolean }) {
-  const { id } = useParams()
-  return <WorkAreaPage mobile={mobile} initialAreaId={Number(id)} />
-}
-
-function TaskPlanDetail({
-  mobile,
-  edit,
-}: {
-  mobile: boolean
-  edit?: boolean
-}) {
-  const { id } = useParams()
-  return <TaskPlanPage mobile={mobile} initialTaskId={Number(id)} editTask={edit} />
-}
-
-function Page({
-  children,
-}: {
-  children: ReactNode
-}) {
-  return <M7Shell>{children}</M7Shell>
-}
-
-export function OrgAreaPlanRoutes() {
-  return (
-    // 同一个业务页面注册两次：桌面端无 /m 前缀，移动端使用 /m 前缀。
-    <Routes>
-      <Route
-        path="/field/orgs"
-        element={
-          <Page>
+/**
+ * M7 路由。
+ *
+ * <p>这里只声明“哪个 URL 显示哪个页面”。公共布局、登录守卫和统一导航
+ * 使用主分支的 DesktopLayout、MobileLayout 和 RequireAuth。</p>
+ */
+export const orgAreaPlanRoutes: RouteObject[] = [
+  {
+    element: <DesktopLayout />,
+    children: [
+      {
+        path: '/field/orgs',
+        element: (
+          <RequireAuth>
             <OrganizationPage />
-          </Page>
-        }
-      />
-      <Route
-        path="/field/projects"
-        element={
-          <Page>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/field/projects',
+        element: (
+          <RequireAuth>
             <ProjectPage />
-          </Page>
-        }
-      />
-      <Route
-        path="/field/areas"
-        element={
-          <Page>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/field/areas',
+        element: (
+          <RequireAuth>
             <WorkAreaPage />
-          </Page>
-        }
-      />
-      <Route
-        path="/field/areas/:id"
-        element={
-          <Page>
-            <AreaDetail mobile={false} />
-          </Page>
-        }
-      />
-      <Route
-        path="/field/tasks"
-        element={
-          <Page>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/field/areas/:id',
+        element: (
+          <RequireAuth>
+            <AreaDetailRoute />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/field/tasks',
+        element: (
+          <RequireAuth>
             <TaskPlanPage />
-          </Page>
-        }
-      />
-      <Route
-        path="/field/tasks/:id/plan"
-        element={
-          <Page>
-            <TaskPlanDetail mobile={false} edit />
-          </Page>
-        }
-      />
-      <Route
-        path="/m/field/orgs"
-        element={
-          <Page>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/field/tasks/:id/plan',
+        element: (
+          <RequireAuth>
+            <TaskPlanDetailRoute edit />
+          </RequireAuth>
+        ),
+      },
+    ],
+  },
+  {
+    element: <MobileLayout />,
+    children: [
+      {
+        path: '/m/field/orgs',
+        element: (
+          <RequireAuth mobile>
             <OrganizationPage mobile />
-          </Page>
-        }
-      />
-      <Route
-        path="/m/field/projects"
-        element={
-          <Page>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/m/field/projects',
+        element: (
+          <RequireAuth mobile>
             <ProjectPage mobile />
-          </Page>
-        }
-      />
-      <Route
-        path="/m/field/areas"
-        element={
-          <Page>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/m/field/areas',
+        element: (
+          <RequireAuth mobile>
             <WorkAreaPage mobile />
-          </Page>
-        }
-      />
-      <Route
-        path="/m/field/areas/:id"
-        element={
-          <Page>
-            <AreaDetail mobile />
-          </Page>
-        }
-      />
-      <Route
-        path="/m/field/tasks"
-        element={
-          <Page>
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/m/field/areas/:id',
+        element: (
+          <RequireAuth mobile>
+            <AreaDetailRoute mobile />
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/m/field/tasks',
+        element: (
+          <RequireAuth mobile>
             <TaskPlanPage mobile />
-          </Page>
-        }
-      />
-      <Route
-        path="/m/field/tasks/:id/plan"
-        element={
-          <Page>
-            <TaskPlanDetail mobile edit />
-          </Page>
-        }
-      />
-      {/* 访问不存在的路径时，默认回到单位列表。 */}
-      <Route path="*" element={<Navigate to="/field/orgs" replace />} />
-    </Routes>
-  )
-}
+          </RequireAuth>
+        ),
+      },
+      {
+        path: '/m/field/tasks/:id/plan',
+        element: (
+          <RequireAuth mobile>
+            <TaskPlanDetailRoute mobile edit />
+          </RequireAuth>
+        ),
+      },
+    ],
+  },
+]

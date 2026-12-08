@@ -1,86 +1,142 @@
-/**
- * 后端所有接口统一返回 { code, message, data }。
- * 这个类型只是把这个结构告诉 TypeScript，方便编辑器检查。
- */
-interface ApiEnvelope<T> {
-  code: number
-  message: string
-  data: T
+import type { ApiResponse } from '@/types/common'
+
+export type RequestOptions = RequestInit & {
+  silentAuth?: boolean
 }
 
-/** 统一请求错误。页面捕获后可以直接显示 message。 */
+export interface AuthEventDetail {
+  path: string
+  message: string
+}
+
 export class ApiError extends Error {
   readonly code: number
   readonly status: number
 
   constructor(message: string, code: number, status: number) {
     super(message)
-    this.name = "ApiError"
+    this.name = 'ApiError'
     this.code = code
     this.status = status
   }
 }
 
-function isEnvelope<T>(value: unknown): value is ApiEnvelope<T> {
+function isEnvelope<T>(value: unknown): value is ApiResponse<T> {
   return (
-    typeof value === "object" &&
+    typeof value === 'object' &&
     value !== null &&
-    "code" in value &&
-    "message" in value &&
-    "data" in value
+    'code' in value &&
+    typeof (value as { code: unknown }).code === 'number' &&
+    'message' in value
   )
 }
 
-/**
- * 统一请求函数。
- *
- * 答辩理解：页面不直接调用 fetch，而是统一走这里。
- * - 自动在路径前补 /api
- * - credentials: include 负责携带 JSESSIONID
- * - 把 { code, message, data } 拆开，成功时只返回 data
- */
+function dispatchAuthEvent(
+  eventName: 'auth:unauthorized' | 'auth:forbidden',
+  detail: AuthEventDetail,
+) {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent<AuthEventDetail>(eventName, { detail }))
+  }
+}
+
 export async function request<T>(
   path: string,
-  init: RequestInit = {},
+  init: RequestOptions = {},
 ): Promise<T> {
+  const { silentAuth = false, headers: initHeaders, ...restInit } = init
+  const isFormData =
+    typeof FormData !== 'undefined' && restInit.body instanceof FormData
+
+  const headers = new Headers(initHeaders)
+  if (isFormData) {
+    headers.delete('Content-Type')
+  } else if (!headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json')
+  }
+
   const response = await fetch(`/api${path}`, {
-    ...init,
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...init.headers,
-    },
+    ...restInit,
+    credentials: 'include',
+    headers,
   })
 
-  let payload: unknown
-  try {
-    payload = await response.json()
-  } catch {
-    throw new ApiError("服务器返回了无法解析的响应", 500, response.status)
+  if (response.status === 204) {
+    return undefined as T
+  }
+
+  const rawText = await response.text()
+  let payload: unknown = undefined
+
+  if (rawText.trim().length > 0) {
+    try {
+      payload = JSON.parse(rawText)
+    } catch {
+      const parseErrorMessage =
+        response.status === 401
+          ? '未登录或登录已过期'
+          : response.status === 403
+            ? '无权限执行该操作'
+            : '服务器返回了无法解析的响应'
+
+      if (response.status === 401 && !silentAuth) {
+        dispatchAuthEvent('auth:unauthorized', {
+          path,
+          message: parseErrorMessage,
+        })
+      } else if (response.status === 403 && !silentAuth) {
+        dispatchAuthEvent('auth:forbidden', {
+          path,
+          message: parseErrorMessage,
+        })
+      }
+
+      throw new ApiError(
+        parseErrorMessage,
+        response.ok ? 500 : response.status,
+        response.status,
+      )
+    }
+  } else if (response.ok) {
+    return undefined as T
   }
 
   if (!response.ok || !isEnvelope<T>(payload) || payload.code !== 200) {
+    const code = isEnvelope<T>(payload) ? payload.code : response.status
     const message =
       isEnvelope<T>(payload) && payload.message
         ? payload.message
         : `请求失败（HTTP ${response.status}）`
-    const code = isEnvelope<T>(payload) ? payload.code : response.status
+
+    if ((response.status === 401 || code === 401) && !silentAuth) {
+      dispatchAuthEvent('auth:unauthorized', { path, message })
+    } else if ((response.status === 403 || code === 403) && !silentAuth) {
+      dispatchAuthEvent('auth:forbidden', { path, message })
+    }
+
     throw new ApiError(message, code, response.status)
   }
 
-  return payload.data
+  return (payload.data === undefined ? undefined : payload.data) as T
 }
 
-/** 把 { page: 1, keyword: '北京' } 变成 ?page=1&keyword=北京。 */
 export function toQuery(
   values: Record<string, string | number | boolean | undefined | null>,
 ): string {
   const params = new URLSearchParams()
   Object.entries(values).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== "") {
+    if (value !== undefined && value !== null && value !== '') {
       params.set(key, String(value))
     }
   })
   const query = params.toString()
-  return query ? `?${query}` : ""
+  return query ? `?${query}` : ''
+}
+
+export function getApiFilePreviewUrl(id: number): string {
+  return `/api/files/${id}/preview`
+}
+
+export function getApiFileDownloadUrl(id: number): string {
+  return `/api/files/${id}/download`
 }
