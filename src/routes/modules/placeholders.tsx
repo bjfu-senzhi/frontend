@@ -63,7 +63,19 @@ export const placeholderRoutes: RouteObject[] = [
               title="野外调查计划、样方记录与数据导出"
               description="覆盖单位项目分区规划、WGS84 现场采集、架次验收与导出"
             />
-            <div className="text-center">
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link className="font-medium text-primary underline underline-offset-4" to="/field/orgs">
+                单位与成员
+              </Link>
+              <Link className="font-medium text-primary underline underline-offset-4" to="/field/projects">
+                调查项目
+              </Link>
+              <Link className="font-medium text-primary underline underline-offset-4" to="/field/areas">
+                作业区边界
+              </Link>
+              <Link className="font-medium text-primary underline underline-offset-4" to="/field/tasks">
+                任务计划
+              </Link>
               <Link className="font-medium text-primary underline underline-offset-4" to="/field/export">
                 野外成果验收与统计
               </Link>
@@ -149,7 +161,19 @@ export const placeholderRoutes: RouteObject[] = [
               title="移动端野外作业"
               description="现场定位采集、任务执行与数据上报"
             />
-            <div className="text-center">
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link className="font-medium text-primary underline underline-offset-4" to="/m/field/orgs">
+                单位
+              </Link>
+              <Link className="font-medium text-primary underline underline-offset-4" to="/m/field/projects">
+                项目
+              </Link>
+              <Link className="font-medium text-primary underline underline-offset-4" to="/m/field/areas">
+                作业区
+              </Link>
+              <Link className="font-medium text-primary underline underline-offset-4" to="/m/field/tasks">
+                任务
+              </Link>
               <Link className="font-medium text-primary underline underline-offset-4" to="/m/field/export">
                 野外成果验收与统计
               </Link>
