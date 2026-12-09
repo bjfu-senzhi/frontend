@@ -1,0 +1,31 @@
+.m8 { max-width: 76rem; margin: auto; padding: clamp(1rem,3vw,2.5rem); color: #18382d; background: #f7f9f6; min-height: 100vh; font-family: inherit; }
+.m8 header { padding: .5rem 0 1.25rem; border-bottom: 2px solid #37735a; margin-bottom: 1.2rem; }
+.m8 h1 { font-size: clamp(1.65rem,3vw,2.45rem); font-weight: 650; margin: .45rem 0; letter-spacing: -.035em }
+.m8 h2 { font-size: 1.2rem; font-weight: 650; margin-bottom: .8rem }
+.m8 a,.m8-link { color: #146145; text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+.m8-panel { padding: clamp(.9rem,2vw,1.5rem); margin-bottom: 1rem; border-radius: .8rem; background: white; border: 1px solid #d6e0d8; min-width: 0 }
+.m8-grid,.m8-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(9rem,1fr)); gap: .8rem }
+.m8-grid label,.m8-toolbar label,.m8-panel>label { display:grid; gap:.35rem; font-size:.9rem }
+.m8 select,.m8 textarea { background:white; color:#193b30; border:1px solid #bacac1; border-radius:.4rem; padding:.38rem .55rem; max-width:100% }
+.m8-actions,.m8-toolbar,.m8-pages,.m8-selection { display:flex; flex-wrap:wrap; align-items:center; gap:.8rem }
+.m8-actions,.m8-pages,.m8-selection { margin-top: .9rem }
+.m8-toolbar { justify-content:space-between }
+.m8-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); margin:1rem 0; gap:.5rem }
+.m8-metrics div { padding:.75rem; border-left:3px solid #669a80; background:#eaf0ea }
+.m8-metrics dt,.m8 dt,.m8-selection span { color:#496755; font-size:.85rem }
+.m8-metrics dd { font-size:1.6rem; font-weight:650 }
+.m8-table { overflow-x:auto; margin-top:.7rem; max-width:100% }
+.m8 table { width:100%; border-collapse:collapse; font-size:.9rem }
+.m8 td,.m8 th { text-align:left; padding:.7rem .5rem; border-bottom:1px solid #dce6dd; white-space:nowrap }
+.m8 th { background:#eef3ee }
+.m8 pre { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.85rem; padding:.7rem; background:#f0f4f0 }
+.m8 details { margin:.6rem 0 }.m8 summary {cursor:pointer;color:#176442}
+.m8 ul { list-style:disc; padding-left:1.3rem; color:#864413; margin:.5rem 0 }
+.m8 p:not(:empty) { margin:.6rem 0 }.m8-cards {display:none}
+@media(max-width:640px){
+ .m8-grid,.m8-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .m8-table {display:none}.m8-cards {display:grid;gap:.65rem;margin-top:.8rem}
+ .m8-cards article {border:1px solid #d6e0d8;padding:.7rem;border-radius:.4rem;min-width:0}
+ .m8 dl:not(.m8-metrics)>div {display:grid;grid-template-columns:minmax(5rem,35%) minmax(0,1fr);gap:.35rem;padding:.2rem 0}
+ .m8 dd {overflow-wrap:anywhere}.m8 button,.m8 select {min-height:2.5rem}
+}

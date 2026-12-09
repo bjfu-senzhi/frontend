@@ -36,7 +36,7 @@
 | **M5** | `feature-community-notify` | [community](src/pages/community/README.md)、[notification](src/pages/notification/README.md) | `community`、`notification` | 社区帖子、审核/举报、站内通知 |
 | **M6** | `feature-expert` | [expert](src/pages/expert/README.md) | `expert` | 专家申请、专家问题、复核记录 |
 | **M7** | `feature-org-area-plan` | [org](src/pages/org/README.md)、[workarea](src/pages/workarea/README.md)、[taskplan](src/pages/taskplan/README.md) | `org`、`workarea`、`taskplan` | 单位、项目、作业区/分区、任务 |
-| **M8** | `feature-field-exec` | [fieldexec](src/pages/fieldexec/README.md)、[export](src/pages/export/README.md) | `fieldexec`、`export` | 观察记录、架次/验收列表 |
+| **M8** | dqadsg（丁淇安，GPS 核验与现场采集） / Kaka0124（李海波，验收业务与统计导出）<br>`feature-field-exec-dingqian` / `feature-field-exec-lihaibo` | [fieldexec](src/pages/fieldexec/README.md)、[export](src/pages/export/README.md) | `fieldexec`、`export` | 观察记录、架次/验收列表 |
 | **M9** | `feature-overview-classic` | [overview](src/pages/overview/README.md)、[audit](src/pages/audit/README.md) | `overview`、`audit` | 概览明细表、业务操作日志 |
 
 ### 前端模块隔离红线
