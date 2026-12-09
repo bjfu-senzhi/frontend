@@ -30,7 +30,7 @@
 | 模块 | 双仓统一分支 | 业务页面目录（`src/pages/*` README） | 对应后端包 | 必查统一列表（复选/批删/分页） |
 | :--- | :--- | :--- | :--- | :--- |
 | **M1** | `feature-auth-core` | [auth](src/pages/auth/README.md)、[home](src/pages/home/README.md) | `auth`、`file` | 账号列表 |
-| **M2** | `feature-species` | [species](src/pages/species/README.md) | `species` | 分类列表、物种列表、我的收藏 |
+| **M2**（胡洪瑞） | `feature-species` | [species](src/pages/species/README.md) | `species` | 分类列表、物种列表、我的收藏 |
 | **M3** | `feature-kg-qa` | [knowledge](src/pages/knowledge/README.md)、[qa](src/pages/qa/README.md) | `knowledge`、`qa` | 知识关系列表、问答会话列表 |
 | **M4** | `feature-identify-sample` | [identify](src/pages/identify/README.md)、[sample](src/pages/sample/README.md) | `identify`、`sample` | 识别历史、图像/音频样本列表 |
 | **M5** | `feature-community-notify` | [community](src/pages/community/README.md)、[notification](src/pages/notification/README.md) | `community`、`notification` | 社区帖子、审核/举报、站内通知 |

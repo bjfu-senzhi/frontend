@@ -1,17 +1,56 @@
-# 生物分类树、物种图鉴与收藏模块（`pages/species/`）
+# M2 · 生物分类树与物种图鉴（`pages/species/`）
 
-- **归属模块**：M2（`feature-species`）
-- **对应后端包**：`edu.bjfu.senzhi.backend.module.species`
-- **双端路由前缀**：桌面端 `/species`、`/species/:id`、`/favorites`、`/admin/species`、`/admin/taxa`；移动端 `/m/species`、`/m/species/:id`、`/m/favorites`、`/m/admin/species`
-- **当前状态**：仅建立目录结构与说明，暂未生成代码。
+- **归属模块**：M2（分支 `feature-species`），负责人：胡洪瑞（241002411）
+- **对应后端**：`edu.bjfu.senzhi.backend.module.species`（M2 已合并入 main）
+- **依赖**：M1 底座（`src/api/request.ts`、`src/stores/authStore.tsx`、`src/routes/Guard.tsx`）
 
-## 核心页面与交互职责
+## 页面与路由
 
-- **三栏结构与移动抽屉目录**：桌面端复用 `src/components/species/TaxonTree` 构成“最左侧功能树—旁侧分类树—右侧列表/详情”三栏结构；移动端使用“分类目录”按钮打开抽屉或独立目录页，从详情返回时保留展开状态与选中节点。
-- **统一物种详情页**：展示中文名、学名、完整分类路径、生境、形态特征、保护等级（有来源时展示）、相关图像与音频样本、知识关系及经审核观察记录；关联**收藏、识图、知道智能问答、专家求证**入口。
-- **分类与物种维护**：分类节点维护（展示防成环及有子节点/关联物种时拒绝删除提示）；物种档案 CRUD；专家提交条目修改建议及管理员审核流程。
-- **我的收藏**：物种收藏/取消收藏与收藏列表管理。
+| 桌面端路由 | 移动端路由 | 组件 | 访问级别 |
+| --- | --- | --- | --- |
+| `/species`（支持 `?keyword=`） | `/m/species` | `SpeciesListPage` 物种列表/检索/分页 | 公开 |
+| `/species/:id` | `/m/species/:id` | `SpeciesDetailPage` 详情、收藏、修订申请、修订记录 | 公开 |
+| `/species/new`、`/species/:id/edit` | — | `SpeciesFormPage` 新增/编辑物种 | 超管、系统管理员、专家 |
+| `/tree` | `/m/tree` | `TaxonTreePage` 七级分类树（展开/折叠、搜索高亮、节点详情） | 公开 |
+| `/favorites` | `/m/favorites` | `FavoritesPage` 我的收藏 | 需登录 |
+| `/revisions` | — | `RevisionListPage` 资料修订审核（通过/驳回） | 超管、系统管理员 |
 
-## 必查列表与验收要点
+路由统一在 `src/routes/modules/species.tsx` 注册，并在 `src/routes/index.tsx` 中位于 `placeholderRoutes` 之前；`placeholders.tsx` 中原 `/species`、`/m/species` 占位已移除。
 
-- **分类列表、物种列表、我的收藏列表**：全面接入统一复选、批量删除（受控逻辑删除/拒绝原因回执）与服务端分页。
+## 代码结构
+
+- `src/types/species.ts`：`Taxon`/`Species`/`SpeciesRevision` 等类型与保护级别、修订状态常量
+- `src/api/species.ts`：基于 `request()` 的接口封装（统一 `{code,message,data}`，code=200）
+- `src/pages/species/*.tsx`：六个页面组件
+- `src/routes/modules/species.tsx`：路由与角色守卫（`RequireAuth` / `RequireRoles`）
+
+## 关键接口（前缀 `/api`）
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/taxa/tree` | 分类树（含 path、speciesCount、属级 speciesList） |
+| GET | `/taxa` | 扁平分类节点（筛选下拉） |
+| GET | `/species` | 物种分页：keyword/taxonId/status/page/pageSize |
+| GET | `/species/{id}` | 物种详情（浏览量自增，返回 favorited） |
+| POST/PUT/DELETE | `/species`、`/species/{id}` | 物种增改删（超管/管理员/专家；删除仅管理员） |
+| POST | `/species/batch-delete` | 批量删除（仅管理员） |
+| GET | `/species/taxa/options` | 可选「属」级节点 |
+| POST | `/species/{id}/favorite` | 收藏/取消收藏，返回最新状态 |
+| GET | `/species/favorites/mine` | 我的收藏 |
+| POST | `/species/revisions` | 提交资料修订（需登录） |
+| GET | `/species/{id}/revisions` | 某物种修订记录 |
+| GET | `/species/revisions` | 修订分页列表（管理员） |
+| POST | `/species/revisions/{id}/review` | 审核通过/驳回（管理员） |
+
+## 本地运行
+
+后端 Tomcat 端口 2008（context `/backend-1.0-SNAPSHOT`），前端 5173：
+
+```bash
+cd D:/Ideaprojects/senzhi-frontend-repo
+VITE_API_PROXY_TARGET=http://localhost:2008/backend-1.0-SNAPSHOT npm run dev
+```
+
+`vite.config.ts` 将 `/api` 代理到 `VITE_API_PROXY_TARGET`（默认 8080，需覆盖为 2008 的 context）。
+
+> **登录态联调注意**：Tomcat 默认把 `JSESSIONID` 的 Path 设为应用 context（`/backend-1.0-SNAPSHOT`），浏览器不会把它带到 5173 的 `/api/**` 请求上，表现为「登录成功但立刻 401」。本地解决：在 `conf/Catalina/localhost/backend-1.0-SNAPSHOT.xml` 写 `<Context docBase="backend-1.0-SNAPSHOT" sessionCookiePath="/" />` 后重启；或把 war 直接部署为 ROOT。全局解决需 M1 在打包配置里统一 `sessionCookiePath="/"`。
