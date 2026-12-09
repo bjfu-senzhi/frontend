@@ -34,6 +34,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/stores/authStore'
 import type { RevisionStatus, Species, SpeciesRevision } from '@/types/species'
 import { formatDateTime } from '@/utils/format'
+import { formatChanges } from './formatChanges'
 
 function StatusBadge({ status }: { status: RevisionStatus }) {
   if (status === 'APPROVED') {
@@ -336,8 +337,11 @@ export function SpeciesDetailPage() {
                       {revision.reviewComment || '—'}
                     </TableCell>
                     <TableCell>
-                      <code className="block max-w-64 whitespace-pre-wrap break-all rounded bg-muted px-2 py-1 text-xs">
-                        {revision.changesJson}
+                      <code
+                        className="block max-w-64 truncate rounded bg-muted px-2 py-1 text-xs"
+                        title={formatChanges(revision.changesJson)}
+                      >
+                        {formatChanges(revision.changesJson)}
                       </code>
                     </TableCell>
                   </TableRow>

@@ -16,6 +16,7 @@ import {
 import type { PageResult } from '@/types/common'
 import type { RevisionStatus, SpeciesRevision } from '@/types/species'
 import { formatDateTime } from '@/utils/format'
+import { formatChanges } from './formatChanges'
 
 const TABS: { key: string; label: string }[] = [
   { key: '', label: '全部' },
@@ -122,7 +123,6 @@ export function RevisionListPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>ID</TableHead>
                 <TableHead>物种</TableHead>
                 <TableHead>提交人</TableHead>
                 <TableHead>修订理由</TableHead>
@@ -135,7 +135,6 @@ export function RevisionListPage() {
             <TableBody>
               {(result?.records ?? []).map((revision) => (
                 <TableRow key={revision.id}>
-                  <TableCell className="text-muted-foreground">{revision.id}</TableCell>
                   <TableCell>
                     <Link
                       className="text-emerald-800 hover:underline dark:text-emerald-300"
@@ -145,10 +144,20 @@ export function RevisionListPage() {
                     </Link>
                   </TableCell>
                   <TableCell>{revision.applicantName}</TableCell>
-                  <TableCell>{revision.reason}</TableCell>
                   <TableCell>
-                    <code className="block max-w-56 whitespace-pre-wrap break-all rounded bg-muted px-2 py-1 text-xs">
-                      {revision.changesJson}
+                    <span
+                      className="line-clamp-2 max-w-40 text-sm"
+                      title={revision.reason}
+                    >
+                      {revision.reason}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <code
+                      className="block max-w-44 truncate rounded bg-muted px-2 py-1 text-xs"
+                      title={formatChanges(revision.changesJson)}
+                    >
+                      {formatChanges(revision.changesJson)}
                     </code>
                   </TableCell>
                   <TableCell>
