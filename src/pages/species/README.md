@@ -52,3 +52,5 @@ VITE_API_PROXY_TARGET=http://localhost:2008/backend-1.0-SNAPSHOT npm run dev
 ```
 
 `vite.config.ts` 将 `/api` 代理到 `VITE_API_PROXY_TARGET`（默认 8080，需覆盖为 2008 的 context）。
+
+> **登录态联调注意**：Tomcat 默认把 `JSESSIONID` 的 Path 设为应用 context（`/backend-1.0-SNAPSHOT`），浏览器不会把它带到 5173 的 `/api/**` 请求上，表现为「登录成功但立刻 401」。本地解决：在 `conf/Catalina/localhost/backend-1.0-SNAPSHOT.xml` 写 `<Context docBase="backend-1.0-SNAPSHOT" sessionCookiePath="/" />` 后重启；或把 war 直接部署为 ROOT。全局解决需 M1 在打包配置里统一 `sessionCookiePath="/"`。
