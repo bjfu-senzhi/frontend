@@ -3,6 +3,7 @@ import { authRoutes } from '@/routes/modules/auth'
 import { communityNotifyRoutes } from '@/routes/modules/communityNotify'
 import { identifySampleRoutes } from '@/routes/modules/identifySample'
 import { fieldExecDingqianRoutes } from '@/routes/modules/fieldExecDingqian'
+import { orgAreaPlanRoutes } from '@/routes/modules/orgAreaPlan'
 import { speciesRoutes } from '@/routes/modules/species'
 import { placeholderRoutes } from '@/routes/modules/placeholders'
 
@@ -19,6 +20,7 @@ export function AppRoutes() {
     ...communityNotifyRoutes,
     ...identifySampleRoutes,
     ...fieldExecDingqianRoutes,
+    ...orgAreaPlanRoutes,
     ...speciesRoutes,
     ...placeholderRoutes,
     { path: '*', element: <FallbackRedirect /> },

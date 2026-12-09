@@ -6,6 +6,7 @@ import {
   BookOpen,
   Briefcase,
   Home,
+  Images,
   Leaf,
   MessagesSquare,
   ScanSearch,
@@ -45,6 +46,12 @@ const MOBILE_TABS: MobileTabItem[] = [
     match: (p) => p.startsWith('/m/identify'),
   },
   {
+    label: '样本',
+    path: '/m/samples',
+    icon: Images,
+    match: (p) => p.startsWith('/m/samples'),
+  },
+  {
     label: '社区',
     path: '/m/community',
     icon: MessagesSquare,
@@ -70,6 +77,7 @@ const ROOT_TAB_PATHS = new Set([
   '/m/home',
   '/m/species',
   '/m/identify',
+  '/m/samples',
   '/m/community',
   '/m/workspace',
 ])

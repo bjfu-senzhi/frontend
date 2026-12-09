@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AudioLines, Database, Loader2, Play, ScanSearch, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
@@ -48,45 +48,8 @@ export function IdentifyPage({ mode = 'IMAGE', mobile = false }: IdentifyPagePro
   const [savedSampleId, setSavedSampleId] = useState<number | null>(null)
   const [saveOpen, setSaveOpen] = useState(false)
   const [refreshToken, setRefreshToken] = useState(0)
-  const pollTimer = useRef<number | null>(null)
 
-  const stopPolling = () => {
-    if (pollTimer.current !== null) {
-      window.clearInterval(pollTimer.current)
-      pollTimer.current = null
-    }
-  }
-
-  useEffect(() => stopPolling, [])
-
-  useEffect(() => {
-    if (!task) return
-    const running = task.status === 'PENDING' || task.status === 'PROCESSING'
-    if (!running) {
-      stopPolling()
-      return
-    }
-    stopPolling()
-    pollTimer.current = window.setInterval(() => {
-      void (async () => {
-        try {
-          const latest = await getIdentifyTask(task.id)
-          setTask(latest)
-          if (latest.status === 'SUCCESS' || latest.status === 'FAILED') {
-            stopPolling()
-            setRefreshToken((value) => value + 1)
-            if (latest.status === 'FAILED') {
-              toast.error(latest.errorMsg || '识别失败，可重试')
-            }
-          }
-        } catch {
-          stopPolling()
-        }
-      })()
-    }, 1000)
-    return stopPolling
-  }, [task])
-
+  // 后端是同步执行：创建接口返回时任务已经跑完，所以这里不需要轮询，直接查一次详情即可
   const loadTask = async (taskId: number) => {
     setTaskLoading(true)
     setSavedSampleId(null)
