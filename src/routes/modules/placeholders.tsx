@@ -1,35 +1,14 @@
-import type { RouteObject } from 'react-router-dom'
+import { Link, type RouteObject } from 'react-router-dom'
 import { DesktopLayout } from '@/layouts/DesktopLayout'
 import { MobileLayout } from '@/layouts/MobileLayout'
 import { RequireRoles } from '@/routes/Guard'
 import { ModulePlaceholder } from '@/routes/ModulePlaceholder'
+import { fieldExecRoutes } from './fieldExec'
 
 export const placeholderRoutes: RouteObject[] = [
   {
     element: <DesktopLayout />,
     children: [
-      {
-        path: '/identify',
-        element: (
-          <ModulePlaceholder
-            moduleCode="M4 · 识图识别"
-            branch="feature-identify-sample"
-            title="动物 / 植物智能识图与个体比对"
-            description="支持拍照/图片上传识别、识别历史与样本归档管理"
-          />
-        ),
-      },
-      {
-        path: '/identify/audio',
-        element: (
-          <ModulePlaceholder
-            moduleCode="M4 · 知音辨识"
-            branch="feature-identify-sample"
-            title="鸟类与野生动物声纹辨识"
-            description="支持音频上传试听、声纹特征识别与音频样本库管理"
-          />
-        ),
-      },
       {
         path: '/species',
         element: (
@@ -77,14 +56,34 @@ export const placeholderRoutes: RouteObject[] = [
       {
         path: '/field',
         element: (
-          <ModulePlaceholder
-            moduleCode="M7 / M8 · 野外作业协同"
-            branch="feature-org-area-plan / feature-field-exec"
-            title="野外调查计划、样方记录与数据导出"
-            description="覆盖单位项目分区规划、WGS84 现场采集、架次验收与导出"
-          />
+          <div className="space-y-3">
+            <ModulePlaceholder
+              moduleCode="M7 / M8 · 野外作业协同"
+              branch="feature-org-area-plan / feature-field-exec"
+              title="野外调查计划、样方记录与数据导出"
+              description="覆盖单位项目分区规划、WGS84 现场采集、架次验收与导出"
+            />
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link className="font-medium text-primary underline underline-offset-4" to="/field/orgs">
+                单位与成员
+              </Link>
+              <Link className="font-medium text-primary underline underline-offset-4" to="/field/projects">
+                调查项目
+              </Link>
+              <Link className="font-medium text-primary underline underline-offset-4" to="/field/areas">
+                作业区边界
+              </Link>
+              <Link className="font-medium text-primary underline underline-offset-4" to="/field/tasks">
+                任务计划
+              </Link>
+              <Link className="font-medium text-primary underline underline-offset-4" to="/field/export">
+                野外成果验收与统计
+              </Link>
+            </div>
+          </div>
         ),
       },
+      ...fieldExecRoutes(),
       {
         path: '/overview',
         element: (
@@ -103,30 +102,6 @@ export const placeholderRoutes: RouteObject[] = [
   {
     element: <MobileLayout />,
     children: [
-      {
-        path: '/m/identify',
-        element: (
-          <ModulePlaceholder
-            mobile
-            moduleCode="M4 · 识图识别"
-            branch="feature-identify-sample"
-            title="移动端智能识图"
-            description="支持手机相机拍照及相册图片上传识别"
-          />
-        ),
-      },
-      {
-        path: '/m/identify/audio',
-        element: (
-          <ModulePlaceholder
-            mobile
-            moduleCode="M4 · 知音辨识"
-            branch="feature-identify-sample"
-            title="移动端知音辨识"
-            description="支持音频采集上传与声纹辨识"
-          />
-        ),
-      },
       {
         path: '/m/species',
         element: (
@@ -178,15 +153,35 @@ export const placeholderRoutes: RouteObject[] = [
       {
         path: '/m/field',
         element: (
-          <ModulePlaceholder
-            mobile
-            moduleCode="M7 / M8 · 野外作业"
-            branch="feature-org-area-plan / feature-field-exec"
-            title="移动端野外作业"
-            description="现场定位采集、任务执行与数据上报"
-          />
+          <div className="space-y-3">
+            <ModulePlaceholder
+              mobile
+              moduleCode="M7 / M8 · 野外作业"
+              branch="feature-org-area-plan / feature-field-exec"
+              title="移动端野外作业"
+              description="现场定位采集、任务执行与数据上报"
+            />
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link className="font-medium text-primary underline underline-offset-4" to="/m/field/orgs">
+                单位
+              </Link>
+              <Link className="font-medium text-primary underline underline-offset-4" to="/m/field/projects">
+                项目
+              </Link>
+              <Link className="font-medium text-primary underline underline-offset-4" to="/m/field/areas">
+                作业区
+              </Link>
+              <Link className="font-medium text-primary underline underline-offset-4" to="/m/field/tasks">
+                任务
+              </Link>
+              <Link className="font-medium text-primary underline underline-offset-4" to="/m/field/export">
+                野外成果验收与统计
+              </Link>
+            </div>
+          </div>
         ),
       },
+      ...fieldExecRoutes(true),
       {
         path: '/m/overview',
         element: (

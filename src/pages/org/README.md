@@ -3,7 +3,7 @@
 - **归属模块**：M7（`feature-org-area-plan`）
 - **对应后端包**：`edu.bjfu.senzhi.backend.module.org`
 - **双端路由前缀**：桌面端 `/field/orgs`、`/field/projects`；移动端 `/m/field/orgs`、`/m/field/projects`
-- **当前状态**：仅建立目录结构与说明，暂未生成代码。
+- **当前状态**：已实现单位列表、成员维护和调查项目页面，接入 M7 真实 API。
 
 ## 核心页面与交互职责
 

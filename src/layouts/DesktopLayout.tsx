@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ClipboardCheck,
   Compass,
+  Database,
   ExternalLink,
   Flag,
   Home,
@@ -81,6 +82,12 @@ const NAV_ITEMS: NavItem[] = [
     path: '/identify/audio',
     icon: AudioWaveform,
     matchPaths: ['/identify/audio'],
+  },
+  {
+    label: '样本中心',
+    path: '/samples',
+    icon: Database,
+    matchPaths: ['/samples'],
   },
   {
     label: '生物分类与图鉴',

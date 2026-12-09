@@ -6,6 +6,7 @@ import {
   BookOpen,
   Briefcase,
   Home,
+  Images,
   Leaf,
   MessagesSquare,
   ScanSearch,
@@ -45,6 +46,12 @@ const MOBILE_TABS: MobileTabItem[] = [
     match: (p) => p.startsWith('/m/identify'),
   },
   {
+    label: '样本',
+    path: '/m/samples',
+    icon: Images,
+    match: (p) => p.startsWith('/m/samples'),
+  },
+  {
     label: '社区',
     path: '/m/community',
     icon: MessagesSquare,
@@ -70,6 +77,7 @@ const ROOT_TAB_PATHS = new Set([
   '/m/home',
   '/m/species',
   '/m/identify',
+  '/m/samples',
   '/m/community',
   '/m/workspace',
 ])
@@ -87,6 +95,8 @@ const PAGE_TITLES: Array<[string, string]> = [
   ['/m/community/', '帖子详情'],
   ['/m/notifications', '站内通知'],
   ['/m/identify/audio', '知音辨识'],
+  ['/m/identify', '识图识别'],
+  ['/m/samples', '样本中心'],
   ['/m/knowledge', '知识图谱'],
   ['/m/qa', '知道问答'],
   ['/m/expert', '专家问答'],
