@@ -28,6 +28,7 @@ import {
   GPS_CHECK_RESULT_LABELS,
   LOCATION_SOURCE_LABELS,
 } from '@/types/fieldExec'
+import { hasAndroidBridge, requestNativeLocation } from '@/utils/androidBridge'
 import { toLocalInput, toIsoLike } from './datetime'
 import { FieldExecNav } from './FieldExecNav'
 
@@ -91,13 +92,50 @@ export function GpsCheckPage({ mobile = false }: GpsCheckPageProps) {
     setForm((prev) => ({ ...prev, [key]: value }))
   }
 
-  /** 调用浏览器定位，填入 WGS84 坐标（真实来源） */
-  const locate = () => {
-    if (!navigator.geolocation) {
-      toast.error('当前浏览器不支持定位，请手动输入坐标')
+  /**
+   * 获取当前位置，填入 WGS84 六位小数坐标（真实设备来源）。
+   * App 环境（WebView）优先调用原生 GPS 桥接 window.AndroidBridge.getLocation()，
+   * 由原生层申请定位权限并返回设备 GPS；桌面浏览器开发预览时才回退到 HTML5 定位。
+   * 两条路径都标注 GPS_SYSTEM（设备实测），且不改原始坐标、不触发人工补位。
+   */
+  const locate = async () => {
+    setLocating(true)
+
+    // App 内：走原生定位桥接
+    if (hasAndroidBridge()) {
+      try {
+        const native = await requestNativeLocation()
+        setForm((prev) => ({
+          ...prev,
+          lng: native.longitude.toFixed(6),
+          lat: native.latitude.toFixed(6),
+          accuracyMeters:
+            native.accuracy !== undefined && Number.isFinite(native.accuracy)
+              ? native.accuracy.toFixed(2)
+              : prev.accuracyMeters,
+          source: 'GPS_SYSTEM',
+          manualOverride: false,
+        }))
+        setLocateTime(toLocalInput(new Date()))
+        toast.success('已获取设备原生 GPS 坐标（WGS84，保留 6 位小数）')
+      } catch (error) {
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : '原生定位失败，可用地图选点/手工输入并标注来源',
+        )
+      } finally {
+        setLocating(false)
+      }
       return
     }
-    setLocating(true)
+
+    // 桌面浏览器预览：HTML5 定位兜底
+    if (!navigator.geolocation) {
+      setLocating(false)
+      toast.error('当前环境不支持定位，请手动输入坐标')
+      return
+    }
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { longitude, latitude, accuracy } = position.coords
