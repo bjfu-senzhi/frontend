@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { getUnreadCount } from '@/api/communityNotify'
 import { getApiFilePreviewUrl } from '@/api/request'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/stores/authStore'
 
@@ -205,17 +206,14 @@ export function MobileLayout({ children }: { children?: ReactNode }) {
                 onClick={() => navigate('/m/profile')}
                 className="flex max-w-[120px] items-center gap-1.5 rounded-full bg-muted/80 py-1 pr-2.5 pl-1 transition-colors hover:bg-muted"
               >
-                {avatarSrc ? (
-                  <img
-                    src={avatarSrc}
-                    alt={user.realName}
-                    className="size-5 shrink-0 rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
+                <Avatar className="size-5 shrink-0">
+                  {avatarSrc ? (
+                    <AvatarImage src={avatarSrc} alt={user.realName} />
+                  ) : null}
+                  <AvatarFallback className="bg-primary text-[11px] font-semibold text-primary-foreground">
                     {userInitial}
-                  </span>
-                )}
+                  </AvatarFallback>
+                </Avatar>
                 <span className="truncate text-xs font-medium text-foreground">
                   {user.realName}
                 </span>
