@@ -10,17 +10,6 @@ export const placeholderRoutes: RouteObject[] = [
     element: <DesktopLayout />,
     children: [
       {
-        path: '/species',
-        element: (
-          <ModulePlaceholder
-            moduleCode="M2 · 生物分类与图鉴"
-            branch="feature-species"
-            title="七级生物分类树与物种图鉴"
-            description="支持界门纲目科属种分类树检索、物种详情与个人收藏"
-          />
-        ),
-      },
-      {
         path: '/knowledge',
         element: (
           <ModulePlaceholder
@@ -102,18 +91,6 @@ export const placeholderRoutes: RouteObject[] = [
   {
     element: <MobileLayout />,
     children: [
-      {
-        path: '/m/species',
-        element: (
-          <ModulePlaceholder
-            mobile
-            moduleCode="M2 · 生物分类与图鉴"
-            branch="feature-species"
-            title="移动端物种图鉴"
-            description="抽屉式七级分类树与物种卡片浏览"
-          />
-        ),
-      },
       {
         path: '/m/knowledge',
         element: (

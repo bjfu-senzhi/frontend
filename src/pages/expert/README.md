@@ -1,16 +1,33 @@
-# 专家认证、问答与专业复核模块（`pages/expert/`）
+# M6 expert collaboration frontend
 
-- **归属模块**：M6（`feature-expert`）
-- **对应后端包**：`edu.bjfu.senzhi.backend.module.expert`
-- **双端路由前缀**：桌面端 `/expert/apply`、`/expert/questions`、`/expert/workbench`、`/admin/experts`；移动端 `/m/expert/apply`、`/m/expert/questions`、`/m/expert/workbench`
-- **当前状态**：仅建立目录结构与说明，暂未生成代码。
+This module covers certification, expert Q&A, and verification for desktop and mobile. The public entry is `#/expert` or `#/m/expert`. The specialist workbench and platform admin workspace use the existing session and role guards.
 
-## 核心页面与交互职责
+## Start the application
 
-- **专家资质申请与管理员审核**：注册用户提交专业方向、简介与证明附件；管理员审核认证状态并记录审核意见（严禁前端改参提权）。
-- **专家问答 6 态工作台**：支持用户按专家或方向提问（可附图片、音频或观察记录）；管理员分派待分配问题；专家接收或拒绝（拒收退回待分配）、提交答复、要求补充材料；用户补充材料并最终确认关闭与设置是否公开（未公开问题及附件仅对提问人、受理专家和授权管理人员可见）。
-- **识别/观察专家复核台**：承接“识图 / 知音 / 野外观察”发起的“请专家确认”请求，提交“确认 / 需补充材料 / 暂不能确定”结论与意见，独立留痕、严禁覆盖原识别结果。
+Use the team lockfile and apply the separate shared routing patch in a test copy or after M1 approval. Configure `VITE_API_PROXY_TARGET` if the backend differs from the team's default `http://localhost:8080`.
 
-## 必查列表与验收要点
+```sh
+npm ci
+npm run lint
+npm run build
+npm run dev
+```
 
-- **专家申请列表、专家问题列表、复核记录列表**：全部接入统一复选、受控批量删除与服务端分页。
+In normal mode, M6 uses the supplied backend and the common request wrapper. For example, with PowerShell, run `$env:VITE_API_PROXY_TARGET = 'http://127.0.0.1:8080'` before starting Vite. M6 writes use server-validated visibility, session ownership, and current record versions. Evidence uploads are private; M6 business endpoints bind uploaded IDs at submission.
+
+## Development Mock
+
+Set `VITE_M6_MOCK=true` before starting Vite. M6 routes show a simulation badge in development. Data lives in the current page runtime and resets on a full reload. Use the actual M1 login and seeded roles. The supplied demo expert usernames map to the mock directory. Uploads and previews still use M1. Species searches still use M2. Mock application approval simulates the workflow without modifying session roles. Production builds always use the real API. API failures in normal mode surface as errors.
+
+To switch back in PowerShell, run `Remove-Item Env:VITE_M6_MOCK -ErrorAction SilentlyContinue` and restart Vite.
+
+## Contribution scope
+
+- `Applications.tsx`, `Questions.tsx`, `Reviews.tsx`, `Workspace.tsx` implement the user and staff screens.
+- `components/`, `hooks.ts`, and `labels.ts` provide M6-specific lists, forms, feedback, and state labels.
+- `mock.ts` contains the development-only M6 fixtures and workflow dispatcher.
+- `src/api/expert.ts` and `src/types/expert.ts` define the typed API and response models.
+- `src/routes/modules/expert.tsx` exports the two guarded layout trees. The public registry and placeholder edits are delivered in the separate routing patch.
+- `docs/m6/` contains the API mapping, gap analysis and verification report.
+
+See the [API mapping](../../../docs/m6/frontend-api-mapping.md), [gap analysis](../../../docs/m6/api-gap-analysis.md), and [verification report](../../../docs/m6/frontend-verification.md).
