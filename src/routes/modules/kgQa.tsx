@@ -2,10 +2,10 @@ import type { RouteObject } from 'react-router-dom'
 
 import { DesktopLayout } from '@/layouts/DesktopLayout'
 import { MobileLayout } from '@/layouts/MobileLayout'
-import KgGraphPage from '@/pages/knowledge/KgGraphPage'
 import QaChatPage from '@/pages/qa/QaChatPage'
 import QaHistoryPage from '@/pages/qa/QaHistoryPage'
 import { RequireAuth } from '@/routes/Guard'
+import { KgGraphRoute } from '@/routes/KgGraphRoute'
 
 /**
  * M3 模块路由（知识关系图谱 + 知道问答）
@@ -23,7 +23,7 @@ export const kgQaRoutes: RouteObject[] = [
         path: '/knowledge',
         element: (
           <RequireAuth>
-            <KgGraphPage />
+            <KgGraphRoute />
           </RequireAuth>
         ),
       },
@@ -51,15 +51,15 @@ export const kgQaRoutes: RouteObject[] = [
       {
         path: '/m/knowledge',
         element: (
-          <RequireAuth>
-            <KgGraphPage mobile />
+          <RequireAuth mobile>
+            <KgGraphRoute mobile />
           </RequireAuth>
         ),
       },
       {
         path: '/m/qa',
         element: (
-          <RequireAuth>
+          <RequireAuth mobile>
             <QaChatPage mobile />
           </RequireAuth>
         ),
@@ -67,8 +67,8 @@ export const kgQaRoutes: RouteObject[] = [
       {
         path: '/m/qa/history',
         element: (
-          <RequireAuth>
-            <QaHistoryPage />
+          <RequireAuth mobile>
+            <QaHistoryPage mobile />
           </RequireAuth>
         ),
       },

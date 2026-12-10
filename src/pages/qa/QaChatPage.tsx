@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 
 import { askQuestion, listMessages, listSessions, transferToExpert } from '@/api/kgQa'
 import { SimulationBadge } from '@/components/common'
@@ -29,14 +30,49 @@ function AnswerModeBadge({ mode }: { mode?: string }) {
   return <SimulationBadge label="模拟模式 · 知识库检索" detail="模板回答，非大模型生成" className="ml-2" />
 }
 
+function parseSessionId(raw: string | null): number | null {
+  const id = raw ? Number(raw) : NaN
+  return Number.isInteger(id) && id > 0 ? id : null
+}
+
+/** 后端消息 → 聊天气泡，打开会话与深链进入共用 */
+function toBubbles(messages: QaMessage[]): Bubble[] {
+  const next: Bubble[] = []
+  let lastQuestion = ''
+  messages.forEach((m) => {
+    if (m.role === 'USER') {
+      lastQuestion = m.content
+      next.push({ id: `h-${m.id}`, role: 'USER', content: m.content })
+    } else if (m.role === 'ASSISTANT') {
+      next.push({
+        id: `h-${m.id}`,
+        role: 'ASSISTANT',
+        content: m.content,
+        answerMode: m.answerMode ?? undefined,
+        mock: m.mock,
+        refs: m.refs,
+        answerMsgId: m.id,
+        question: lastQuestion,
+      })
+    } else {
+      next.push({ id: `h-${m.id}`, role: 'TRANSFER', content: m.content })
+    }
+  })
+  return next
+}
+
 /**
  * 知道问答页（M3）
  *
  * 回答带引用来源与模拟标识；点击“继续请教专家”弹出背景填写框。
+ * 支持 /qa?sessionId= 深链进入历史会话。
  */
 export default function QaChatPage({ mobile = false }: Props) {
+  const [searchParams] = useSearchParams()
+  /** 会话历史页通过 ?sessionId= 深链进入，作为初始会话 */
+  const [initialSessionId] = useState(() => parseSessionId(searchParams.get('sessionId')))
   const [sessions, setSessions] = useState<QaSession[]>([])
-  const [sessionId, setSessionId] = useState<number | null>(null)
+  const [sessionId, setSessionId] = useState<number | null>(initialSessionId)
   const [bubbles, setBubbles] = useState<Bubble[]>([
     {
       id: 'welcome',
@@ -106,36 +142,25 @@ export default function QaChatPage({ mobile = false }: Props) {
     }
   }
 
-  const openSession = async (id: number) => {
-    setSessionId(id)
+  const loadMessages = useCallback(async (id: number) => {
     try {
-      const msgs = await listMessages(id)
-      const next: Bubble[] = []
-      let lastQuestion = ''
-      msgs.forEach((m) => {
-        if (m.role === 'USER') {
-          lastQuestion = m.content
-          next.push({ id: `h-${m.id}`, role: 'USER', content: m.content })
-        } else if (m.role === 'ASSISTANT') {
-          next.push({
-            id: `h-${m.id}`,
-            role: 'ASSISTANT',
-            content: m.content,
-            answerMode: m.answerMode ?? undefined,
-            mock: m.mock,
-            refs: m.refs,
-            answerMsgId: m.id,
-            question: lastQuestion,
-          })
-        } else {
-          next.push({ id: `h-${m.id}`, role: 'TRANSFER', content: m.content })
-        }
-      })
-      setBubbles(next)
+      setBubbles(toBubbles(await listMessages(id)))
     } catch {
       setBubbles([])
     }
+  }, [])
+
+  const openSession = (id: number) => {
+    setSessionId(id)
+    void loadMessages(id)
   }
+
+  // 深链：URL 自带 sessionId 时补拉该会话消息（sessionId 已按 URL 初始化）
+  useEffect(() => {
+    if (initialSessionId == null) return
+    // 放进微任务，避免在 effect 体内同步 setState（react-hooks/set-state-in-effect）
+    queueMicrotask(() => void loadMessages(initialSessionId))
+  }, [initialSessionId, loadMessages])
 
   const newSession = () => {
     setSessionId(null)
@@ -190,11 +215,25 @@ export default function QaChatPage({ mobile = false }: Props) {
           >
             + 新会话
           </button>
+          <Link
+            className="mt-2 block w-full rounded p-2 text-center text-xs text-gray-500 underline"
+            to="/qa/history"
+          >
+            会话历史 · 批量管理
+          </Link>
         </aside>
       )}
 
       {/* 聊天区 */}
       <div className="flex flex-1 flex-col">
+        {mobile && (
+          <div className="flex items-center justify-between border-b border-gray-200 px-4 py-2 text-xs">
+            <span className="text-gray-500">我的会话</span>
+            <Link className="text-[#2f7d5d] underline" to="/m/qa/history">
+              会话历史
+            </Link>
+          </div>
+        )}
         <div className="flex-1 overflow-y-auto px-6 py-6 md:px-16">
           {bubbles.map((b) => (
             <div

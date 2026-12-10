@@ -1,4 +1,4 @@
-import { request, toQuery } from '@/api/request'
+import { ApiError, request, toQuery } from '@/api/request'
 import type { GraphData, QaAnswer, QaMessage, QaSession, SpeciesOption } from '@/types/kgQa'
 
 /**
@@ -14,9 +14,31 @@ import type { GraphData, QaAnswer, QaMessage, QaSession, SpeciesOption } from '@
 
 // ---------------- 知识关系图谱 ----------------
 
-/** 物种下拉选项（仅含有知识实体的物种） */
-export function listSpeciesOptions(): Promise<SpeciesOption[]> {
-  return request<SpeciesOption[]>('/kg/species-options')
+/**
+ * 物种下拉选项（仅含有知识实体的物种）
+ *
+ * 后端 KnowledgeGraphController 目前只提供 /graph/** 三个接口，
+ * /kg/species-options 尚未实现（联调返回 404）；这里优先按契约调用，
+ * 404 时回退到全局图谱中的 SPECIES 节点——它天然就是「有知识实体的物种」，
+ * 且自带 entityId / refId / label，可直接映射为下拉选项。
+ */
+export async function listSpeciesOptions(): Promise<SpeciesOption[]> {
+  try {
+    return await request<SpeciesOption[]>('/kg/species-options')
+  } catch (error) {
+    const notImplemented =
+      error instanceof ApiError && (error.status === 404 || error.code === 404)
+    if (!notImplemented) throw error
+  }
+
+  const graph = await request<GraphData>('/kg/graph/global')
+  return graph.nodes
+    .filter((node) => node.entityType === 'SPECIES')
+    .map((node) => ({
+      entityId: node.entityId,
+      speciesId: node.refId ?? node.entityId,
+      name: node.label,
+    }))
 }
 
 /** 以物种为中心的一跳图谱，speciesId 为 bio_species.id */

@@ -151,15 +151,28 @@ export default function KgGraphPage({ mobile = false }: Props) {
   /** 选中物种后加载图谱 */
   useEffect(() => {
     if (selected == null) return
-    setLoading(true)
-    getGraphBySpecies(selected)
-      .then((graph) => {
-        setData(graph)
-        render(graph)
-        setError(null)
-      })
-      .catch((e: Error) => setError(e.message))
-      .finally(() => setLoading(false))
+    let active = true
+    // 放进微任务：避免在 effect 体内同步 setState（react-hooks/set-state-in-effect）
+    queueMicrotask(() => {
+      if (!active) return
+      setLoading(true)
+      getGraphBySpecies(selected)
+        .then((graph) => {
+          if (!active) return
+          setData(graph)
+          render(graph)
+          setError(null)
+        })
+        .catch((e: Error) => {
+          if (active) setError(e.message)
+        })
+        .finally(() => {
+          if (active) setLoading(false)
+        })
+    })
+    return () => {
+      active = false
+    }
   }, [selected, render])
 
   /** 窗口尺寸变化时自适应 */
