@@ -49,6 +49,7 @@ export function MediaUploader({
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [uploading, setUploading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(null)
   const bridgeAvailable = hasAndroidBridge()
 
   const processFile = async (file: File) => {
@@ -102,6 +103,10 @@ export function MediaUploader({
   }
 
   const previewUrl = value ? value.previewUrl || getFilePreviewUrl(value.id) : ''
+  const showImagePreview =
+    value?.mediaCategory === 'IMAGE' &&
+    Boolean(previewUrl) &&
+    failedPreviewUrl !== previewUrl
 
   return (
     <div className={cn('space-y-2', className)}>
@@ -117,15 +122,18 @@ export function MediaUploader({
       {value ? (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3">
           <div className="flex min-w-0 items-center gap-3">
-            {value.mediaCategory === 'IMAGE' ? (
+            {showImagePreview ? (
               <img
                 src={previewUrl}
                 alt={value.originalName}
+                onError={() => setFailedPreviewUrl(previewUrl)}
                 className="size-12 shrink-0 rounded-lg border border-border object-cover"
               />
             ) : (
               <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
-                {value.mediaCategory === 'AUDIO' ? (
+                {value.mediaCategory === 'IMAGE' ? (
+                  <ImageIcon className="size-5" />
+                ) : value.mediaCategory === 'AUDIO' ? (
                   <FileAudio className="size-5" />
                 ) : (
                   <FileText className="size-5" />
