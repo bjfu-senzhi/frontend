@@ -1,52 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronRight, Search, TreePine } from 'lucide-react'
+import { TreePine } from 'lucide-react'
 import { toast } from 'sonner'
 import { getTaxonTree } from '@/api/species'
+import { TaxonTreePanel } from '@/components/species/TaxonTreePanel'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { cn } from '@/lib/utils'
 import type { Taxon } from '@/types/species'
-
-function nameHit(node: Taxon, keyword: string) {
-  const k = keyword.toLowerCase()
-  return (
-    node.name.toLowerCase().includes(k) ||
-    (node.latinName || '').toLowerCase().includes(k)
-  )
-}
-
-function filterTree(nodes: Taxon[], keyword: string): Taxon[] {
-  if (!keyword) return nodes
-  const k = keyword.toLowerCase()
-  const result: Taxon[] = []
-  for (const node of nodes) {
-    if (nameHit(node, keyword)) {
-      result.push(node)
-      continue
-    }
-    const children = filterTree(node.children || [], keyword)
-    const speciesList = (node.speciesList || []).filter(
-      (s) =>
-        s.cnName.toLowerCase().includes(k) ||
-        (s.scientificName || '').toLowerCase().includes(k),
-    )
-    if (children.length > 0 || speciesList.length > 0) {
-      result.push({ ...node, children, speciesList })
-    }
-  }
-  return result
-}
-
-function collectIds(nodes: Taxon[], acc: number[] = []) {
-  for (const node of nodes) {
-    acc.push(node.id)
-    collectIds(node.children || [], acc)
-  }
-  return acc
-}
 
 function countSpecies(nodes: Taxon[]): number {
   return nodes.reduce(
@@ -60,124 +20,10 @@ function countNodes(nodes: Taxon[]): number {
   return nodes.reduce((sum, node) => sum + 1 + countNodes(node.children || []), 0)
 }
 
-interface TreeRowProps {
-  node: Taxon
-  expanded: Set<number>
-  toggle: (id: number) => void
-  selectedId?: number
-  onSelect: (node: Taxon) => void
-  keyword: string
-}
-
-function TreeRow({
-  node,
-  expanded,
-  toggle,
-  selectedId,
-  onSelect,
-  keyword,
-}: TreeRowProps) {
-  const open = expanded.has(node.id)
-  const children = node.children || []
-  const speciesList = node.speciesList || []
-  const hasChildren = children.length > 0 || speciesList.length > 0
-  const kw = keyword.toLowerCase()
-  const hit =
-    kw &&
-    (node.name.toLowerCase().includes(kw) ||
-      (node.latinName || '').toLowerCase().includes(kw))
-
-  return (
-    <li>
-      <div
-        className={cn(
-          'group flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-emerald-50 dark:hover:bg-emerald-500/10',
-          selectedId === node.id && 'bg-emerald-100 dark:bg-emerald-500/20',
-          hit && 'bg-amber-100 hover:bg-amber-100 dark:bg-amber-500/20',
-        )}
-        onClick={() => onSelect(node)}
-      >
-        <button
-          type="button"
-          className={cn(
-            'flex size-5 items-center justify-center text-muted-foreground',
-            !hasChildren && 'invisible',
-          )}
-          onClick={(event) => {
-            event.stopPropagation()
-            if (hasChildren) toggle(node.id)
-          }}
-        >
-          <ChevronRight
-            className={cn('size-3.5 transition-transform', open && 'rotate-90')}
-          />
-        </button>
-        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded bg-indigo-50 px-1 text-[10px] font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
-          {node.rankLabel || '·'}
-        </span>
-        <span className="text-sm font-medium">{node.name}</span>
-        {node.latinName && (
-          <span className="text-xs italic text-muted-foreground">{node.latinName}</span>
-        )}
-        <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
-          {node.speciesCount} 种
-        </span>
-      </div>
-
-      {open && hasChildren && (
-        <ul className="ml-4 border-l border-dashed pl-2">
-          {children.map((child) => (
-            <TreeRow
-              key={child.id}
-              node={child}
-              expanded={expanded}
-              toggle={toggle}
-              selectedId={selectedId}
-              onSelect={onSelect}
-              keyword={keyword}
-            />
-          ))}
-          {speciesList.map((s) => (
-            <li key={`sp-${s.id}`}>
-              <Link
-                to={`/species/${s.id}`}
-                className={cn(
-                  'flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-emerald-50 dark:hover:bg-emerald-500/10',
-                  kw &&
-                    (s.cnName.toLowerCase().includes(kw) ||
-                      (s.scientificName || '').toLowerCase().includes(kw)) &&
-                    'bg-amber-100 dark:bg-amber-500/20',
-                )}
-              >
-                <span className="ml-1 text-[10px] text-emerald-600">●</span>
-                <span className="text-sm">{s.cnName}</span>
-                <span className="text-xs italic text-muted-foreground">
-                  {s.scientificName}
-                </span>
-                {s.protectedLevel && s.protectedLevel !== '无' && (
-                  <Badge
-                    variant="secondary"
-                    className="ml-auto bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300"
-                  >
-                    {s.protectedLevel}
-                  </Badge>
-                )}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </li>
-  )
-}
-
 export function TaxonTreePage() {
   const [tree, setTree] = useState<Taxon[]>([])
   const [loading, setLoading] = useState(true)
-  const [keyword, setKeyword] = useState('')
-  const [expanded, setExpanded] = useState<Set<number>>(new Set())
   const [selected, setSelected] = useState<Taxon | null>(null)
-  const [autoExpanded, setAutoExpanded] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -198,35 +44,8 @@ export function TaxonTreePage() {
     }
   }, [])
 
-  useEffect(() => {
-    if (!autoExpanded && tree.length > 0) {
-      const ids: number[] = []
-      tree.forEach((root) => {
-        ids.push(root.id)
-        ;(root.children || []).forEach((child) => ids.push(child.id))
-      })
-      setExpanded(new Set(ids))
-      setAutoExpanded(true)
-    }
-  }, [tree, autoExpanded])
-
-  const filtered = useMemo(() => filterTree(tree, keyword), [tree, keyword])
   const totalSpecies = useMemo(() => countSpecies(tree), [tree])
   const totalNodes = useMemo(() => countNodes(tree), [tree])
-
-  const toggle = (id: number) => {
-    setExpanded((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
-      return next
-    })
-  }
-
-  const handleSearch = (value: string) => {
-    setKeyword(value)
-    if (value.trim()) setExpanded(new Set(collectIds(tree)))
-  }
 
   return (
     <div className="space-y-4">
@@ -244,51 +63,14 @@ export function TaxonTreePage() {
 
       <div className="grid items-start gap-5 lg:grid-cols-[1.15fr_1fr]">
         <Card className="gap-0 overflow-hidden py-0">
-          <div className="flex flex-wrap items-center gap-2 border-b bg-emerald-50/60 px-4 py-3 dark:bg-emerald-500/10">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                className="w-60 pl-8"
-                placeholder="搜索分类或物种名称…"
-                value={keyword}
-                onChange={(event) => handleSearch(event.target.value)}
-              />
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setExpanded(new Set(collectIds(tree)))}
-            >
-              展开全部
-            </Button>
-            <Button variant="outline" size="sm" onClick={() => setExpanded(new Set())}>
-              折叠全部
-            </Button>
-          </div>
-
-          <div className="max-h-[640px] overflow-auto p-2">
-            {loading && (
-              <div className="p-10 text-center text-muted-foreground">加载中…</div>
-            )}
-            {!loading && filtered.length === 0 && (
-              <div className="p-10 text-center text-muted-foreground">
-                没有匹配的分类或物种
-              </div>
-            )}
-            <ul>
-              {filtered.map((node) => (
-                <TreeRow
-                  key={node.id}
-                  node={node}
-                  expanded={expanded}
-                  toggle={toggle}
-                  selectedId={selected?.id}
-                  onSelect={setSelected}
-                  keyword={keyword}
-                />
-              ))}
-            </ul>
-          </div>
+          <TaxonTreePanel
+            tree={tree}
+            loading={loading}
+            selectedId={selected?.id}
+            onSelectTaxon={setSelected}
+            className="max-h-[640px]"
+            bodyClassName="max-h-[590px]"
+          />
         </Card>
 
         <Card className="lg:sticky lg:top-20">
@@ -337,10 +119,7 @@ export function TaxonTreePage() {
                       key={child.id}
                       type="button"
                       className="rounded-full border px-3 py-1 text-xs hover:bg-emerald-50 dark:hover:bg-emerald-500/10"
-                      onClick={() => {
-                        setSelected(child)
-                        setExpanded((prev) => new Set(prev).add(child.id))
-                      }}
+                      onClick={() => setSelected(child)}
                     >
                       {child.name}
                     </button>
@@ -379,6 +158,13 @@ export function TaxonTreePage() {
                   </div>
                 </div>
               )}
+
+              <Link
+                to={`/species?taxonId=${selected.id}`}
+                className="inline-block text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-300"
+              >
+                查看该节点下全部物种 →
+              </Link>
             </CardContent>
           )}
         </Card>

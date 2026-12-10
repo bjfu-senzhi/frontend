@@ -60,8 +60,24 @@ export const speciesRoutes: RouteObject[] = [
   {
     element: <MobileLayout />,
     children: [
-      { path: '/m/species', element: <SpeciesListPage /> },
+      { path: '/m/species', element: <SpeciesListPage mobile /> },
+      {
+        path: '/m/species/new',
+        element: (
+          <RequireRoles roles={[...EDITOR_ROLES]} mobile>
+            <SpeciesFormPage />
+          </RequireRoles>
+        ),
+      },
       { path: '/m/species/:id', element: <SpeciesDetailPage /> },
+      {
+        path: '/m/species/:id/edit',
+        element: (
+          <RequireRoles roles={[...EDITOR_ROLES]} mobile>
+            <SpeciesFormPage />
+          </RequireRoles>
+        ),
+      },
       { path: '/m/tree', element: <TaxonTreePage /> },
       {
         path: '/m/favorites',

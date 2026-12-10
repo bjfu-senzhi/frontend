@@ -8,9 +8,9 @@
 
 | 桌面端路由 | 移动端路由 | 组件 | 访问级别 |
 | --- | --- | --- | --- |
-| `/species`（支持 `?keyword=`） | `/m/species` | `SpeciesListPage` 物种列表/检索/分页 | 公开 |
-| `/species/:id` | `/m/species/:id` | `SpeciesDetailPage` 详情、收藏、修订申请、修订记录 | 公开 |
-| `/species/new`、`/species/:id/edit` | — | `SpeciesFormPage` 新增/编辑物种 | 超管、系统管理员、专家 |
+| `/species`（支持 `?keyword=`、`?taxonId=`） | `/m/species` | `SpeciesListPage` 三栏物种页（桌面）/卡片列表（移动）：分类目录联动、检索、分页、复选与批量删除 | 公开 |
+| `/species/:id` | `/m/species/:id` | `SpeciesDetailPage` 详情、收藏、修订申请、修订记录、相关样本与跨模块入口 | 公开 |
+| `/species/new`、`/species/:id/edit` | `/m/species/new`、`/m/species/:id/edit` | `SpeciesFormPage` 新增/编辑物种 | 超管、系统管理员、专家 |
 | `/tree` | `/m/tree` | `TaxonTreePage` 七级分类树（展开/折叠、搜索高亮、节点详情） | 公开 |
 | `/favorites` | `/m/favorites` | `FavoritesPage` 我的收藏 | 需登录 |
 | `/revisions` | — | `RevisionListPage` 资料修订审核（通过/驳回） | 超管、系统管理员 |
@@ -21,8 +21,16 @@
 
 - `src/types/species.ts`：`Taxon`/`Species`/`SpeciesRevision` 等类型与保护级别、修订状态常量
 - `src/api/species.ts`：基于 `request()` 的接口封装（统一 `{code,message,data}`，code=200）
+- `src/components/species/TaxonTreePanel.tsx`：可复用分类目录树（搜索、展开/折叠、选中高亮、sessionStorage 持久化）
 - `src/pages/species/*.tsx`：六个页面组件
 - `src/routes/modules/species.tsx`：路由与角色守卫（`RequireAuth` / `RequireRoles`）
+
+## 列表与移动端规范
+
+- 桌面端 `/species` 为「全局功能树—生物分类目录—列表」三栏；点分类节点把 `taxonId` 写入 URL，列表按该节点及全部后代筛选。
+- 所有账号均可勾选；无删除权限时批量删除按钮禁用并说明原因；批删弹窗展示对象类型、数量、影响说明与删除原因，回执含失败明细。
+- 每页条数可调（10/20/50）；切页或改筛选清空勾选并 toast 提示；删除末页记录后回到有效页。
+- 移动端使用 `MobileCardList` 卡片列表（360/390px 验证），不使用桌面宽表。
 
 ## 关键接口（前缀 `/api`）
 

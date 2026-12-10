@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Leaf, Pencil, Star, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { listSamples } from '@/api/sample'
 import {
   applyRevision,
   deleteSpecies,
@@ -32,6 +33,8 @@ import {
 } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
 import { useAuth } from '@/stores/authStore'
+import type { SampleVO } from '@/types/sample'
+import { SAMPLE_SOURCE_LABELS } from '@/types/sample'
 import type { RevisionStatus, Species, SpeciesRevision } from '@/types/species'
 import { formatDateTime } from '@/utils/format'
 import { formatChanges } from './formatChanges'
@@ -69,6 +72,8 @@ export function SpeciesDetailPage() {
 
   const [species, setSpecies] = useState<Species | null>(null)
   const [revisions, setRevisions] = useState<SpeciesRevision[]>([])
+  const [samples, setSamples] = useState<SampleVO[]>([])
+  const [sampleTotal, setSampleTotal] = useState(0)
   const [loading, setLoading] = useState(true)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -103,6 +108,23 @@ export function SpeciesDetailPage() {
     void loadSpecies()
     void loadRevisions()
   }, [loadSpecies, loadRevisions])
+
+  useEffect(() => {
+    if (!user || !Number.isFinite(speciesId)) return
+    let cancelled = false
+    listSamples({ speciesId, page: 1, pageSize: 5 })
+      .then((data) => {
+        if (cancelled) return
+        setSamples(data.records)
+        setSampleTotal(data.total)
+      })
+      .catch(() => {
+        /* 样本接口仅登录可用，失败时不阻塞详情页 */
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [user, speciesId])
 
   const handleFavorite = async () => {
     try {
@@ -269,6 +291,33 @@ export function SpeciesDetailPage() {
                 </Button>
               )}
             </div>
+
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              <Link
+                className="text-emerald-700 hover:underline dark:text-emerald-300"
+                to={`/identify?speciesId=${speciesId}`}
+              >
+                识图识别 →
+              </Link>
+              <Link
+                className="text-emerald-700 hover:underline dark:text-emerald-300"
+                to={`/qa?speciesId=${speciesId}`}
+              >
+                智能问答 →
+              </Link>
+              <Link
+                className="text-emerald-700 hover:underline dark:text-emerald-300"
+                to={`/expert?speciesId=${speciesId}`}
+              >
+                专家求证 →
+              </Link>
+              <Link
+                className="text-emerald-700 hover:underline dark:text-emerald-300"
+                to={`/knowledge?speciesId=${speciesId}`}
+              >
+                知识关系 →
+              </Link>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -296,6 +345,55 @@ export function SpeciesDetailPage() {
               </div>
             </div>
           ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex-row items-center justify-between">
+          <CardTitle>相关样本</CardTitle>
+          {user && (
+            <Link
+              className="text-xs text-emerald-700 hover:underline dark:text-emerald-300"
+              to="/samples"
+            >
+              进入样本中心（共 {sampleTotal} 条）→
+            </Link>
+          )}
+        </CardHeader>
+        <CardContent>
+          {!user ? (
+            <div className="py-6 text-center text-sm text-muted-foreground">
+              <Link className="text-emerald-700 hover:underline" to="/login">
+                登录
+              </Link>
+              后可查看该物种的图像与音频样本
+            </div>
+          ) : samples.length === 0 ? (
+            <div className="py-6 text-center text-sm text-muted-foreground">
+              暂无关联样本
+            </div>
+          ) : (
+            <div className="divide-y">
+              {samples.map((sample) => (
+                <div
+                  key={sample.id}
+                  className="flex flex-wrap items-center gap-2 py-2 text-sm"
+                >
+                  <Badge variant="secondary">{sample.sampleTypeName}</Badge>
+                  <span className="text-muted-foreground">
+                    {SAMPLE_SOURCE_LABELS[sample.sourceType] ?? sample.sourceTypeName}
+                  </span>
+                  {sample.pending && <Badge variant="outline">待鉴定</Badge>}
+                  <span className="min-w-0 flex-1 truncate text-muted-foreground">
+                    {sample.remark || '—'}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {formatDateTime(sample.createdAt)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
 
