@@ -1,0 +1,35 @@
+import { useState, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { Button } from '@/components/ui/button'
+import { archiveAudit, auditDetail, auditList } from '@/api/overviewAudit'
+import type { BatchDeleteResult } from '@/types/common'
+import type { AuditKind, AuditRow } from '@/types/overviewAudit'
+import { BatchFeedback, ConfirmAction, Facts, Field, M9List, M9Nav, Panel, Status } from '@/pages/overview/M9Ui'
+import { errorMessage, useM9Data } from '@/pages/overview/useM9Data'
+import '@/pages/overview/m9.css'
+
+function operationText(r:AuditRow){return 'operation' in r?`${r.operation} / ${r.result}`:`${r.oldStatus??'未创建'} → ${r.newStatus??'—'}`}
+function AuditDetail({kind,id,onClose}:{kind:AuditKind;id:number;onClose:()=>void}){
+  const state=useM9Data(`${kind}:${id}`,()=>auditDetail(kind,id));const r=state.data
+  return <Panel title={`审计记录 #${id}`}><Status {...state} retry={state.reload}/>{r&&<Facts values={[[ '业务类型',r.bizType],['业务ID',r.bizId],['操作人ID',r.userId],['执行角色',r.roleCode],['来源单位',r.sourceOrgId],['目标单位',r.targetOrgId],['操作时间',r.createdAt],['归档状态',r.isDeleted?'已归档':'有效'],['归档人',r.archivedBy],['归档时间',r.archivedAt],...('operation' in r?[[ '操作',r.operation],['结果',r.result],['跨单位',r.crossOrg===null?'—':r.crossOrg?'是':'否'],['成功数',r.successCount],['失败数',r.failCount],['错误码',r.errorCode],['失败明细',r.failureDetails]] as [string,ReactNode][]:[[ '原状态',r.oldStatus??'未创建'],['新状态',r.newStatus],['变更原因',r.reason]] as [string,ReactNode][])]}/>}<Button variant="outline" onClick={onClose}>关闭详情</Button></Panel>
+}
+export function AuditPage({mobile=false}:{mobile?:boolean}){
+  const [params,setParams]=useSearchParams(), kind:AuditKind=params.get('kind')==='biz-history'?'biz-history':'logs'
+  const page=Number(params.get('page'))||1,pageSize=Number(params.get('pageSize'))||20,key=params.toString()
+  const q=Object.fromEntries(['bizType','bizId','userId','startTime','endTime'].map(k=>[k,params.get(k)]))
+  const includeArchived=params.get('includeArchived')==='true'
+  const state=useM9Data(key,()=>auditList(kind,{...q,includeArchived,page,pageSize}))
+  const [selection,setSelection]=useState<{key:string;ids:number[]}>({key:'',ids:[]})
+  const [detail,setDetail]=useState<number|null>(null),[confirm,setConfirm]=useState<number[]>([]),[busy,setBusy]=useState(false),[result,setResult]=useState<BatchDeleteResult|null>(null),[error,setError]=useState('')
+  const selected=selection.key===key?selection.ids:[]
+  function change(values:Record<string,string|number>,reset=true){const next=new URLSearchParams(params);Object.entries(values).forEach(([k,v])=>String(v)?next.set(k,String(v)):next.delete(k));if(reset)next.set('page','1');setParams(next);setSelection({key:'',ids:[]});setDetail(null);setConfirm([]);setResult(null);setError('')}
+  function ask(ids:number[]){setConfirm(ids);setResult(null);setError('')}
+  // 归档原因使用后端约定的固定枚举；不接受任意字符串。
+  async function archive(){if(!confirm.length||busy)return;setBusy(true);setError('');try{const r=await archiveAudit(kind,confirm,'ADMIN_ARCHIVE');setResult(r);setConfirm([]);setSelection({key:'',ids:[]});setDetail(null);state.reload()}catch(e){setError(errorMessage(e))}finally{setBusy(false)}}
+  return <div className="min-w-0 space-y-4"><M9Nav mobile={mobile}/><h1 className="text-xl font-bold">审计日志与业务状态历史</h1><div className="flex flex-wrap gap-2"><Button disabled={busy} variant={kind==='logs'?'default':'outline'} onClick={()=>change({kind:'logs'})}>操作日志</Button><Button disabled={busy} variant={kind==='biz-history'?'default':'outline'} onClick={()=>change({kind:'biz-history'})}>业务状态历史</Button></div>
+    <Panel title="查询条件"><form key={key} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);change(Object.fromEntries(['bizType','bizId','userId','startTime','endTime'].map(k=>[k,String(f.get(k)??'').trim()]).concat([['includeArchived',f.has('includeArchived')?'true':'false']])));}} className="space-y-3"><div className={`grid gap-3 ${mobile?'grid-cols-1':'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3'}`}><Field label="业务类型（如 TASK、QA、IDENTIFY）"><input name="bizType" className="m9-input" defaultValue={q.bizType??''}/></Field><Field label="业务 ID"><input name="bizId" type="number" min="1" className="m9-input" defaultValue={q.bizId??''}/></Field><Field label="操作用户 ID"><input name="userId" type="number" min="1" className="m9-input" defaultValue={q.userId??''}/></Field><Field label="开始时间"><input name="startTime" type="datetime-local" className="m9-input" defaultValue={q.startTime??''}/></Field><Field label="结束时间"><input name="endTime" type="datetime-local" className="m9-input" defaultValue={q.endTime??''}/></Field><label className="flex items-center gap-2 text-sm"><input name="includeArchived" type="checkbox" defaultChecked={includeArchived}/>包含已归档记录</label></div><div className="flex flex-wrap gap-2"><Button type="submit" disabled={busy}>查询</Button><Button type="button" variant="outline" disabled={busy} onClick={()=>change({bizType:'',bizId:'',userId:'',startTime:'',endTime:'',includeArchived:'false'})}>重置</Button><Button type="button" variant="outline" disabled={busy} onClick={state.reload}>刷新</Button></div></form></Panel>
+    <p className="text-xs text-muted-foreground">归档仅移出默认列表，保留审计依据；已归档记录不可再次归档。未勾选记录时不能批量归档。</p><Status {...state} retry={state.reload}/>{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}<BatchFeedback result={result}/>{confirm.length>0&&<ConfirmAction title="确认归档所选记录" count={confirm.length} busy={busy} onCancel={()=>setConfirm([])} onConfirm={()=>void archive()}/>}
+    <M9List mobile={mobile} data={state.data} loading={state.loading||busy} selected={selected} setSelected={ids=>setSelection({key,ids})} page={page} pageSize={pageSize} onPage={p=>change({page:p},false)} onPageSize={s=>change({pageSize:s})} onBatch={()=>ask(selected)} batchLabel="批量归档" selectable={r=>r.isDeleted===0} columns={[{key:'id',header:'ID',cell:r=>r.id},{key:'biz',header:'业务 / 对象',cell:r=>`${r.bizType} / ${r.bizId??'—'}`},{key:'user',header:'操作者 / 角色',cell:r=>`${r.userId??'—'} / ${r.roleCode??'—'}`},{key:'action',header:kind==='logs'?'操作 / 结果':'状态变化',cell:operationText},{key:'time',header:'时间',cell:r=>r.createdAt??'—'},{key:'archived',header:'归档',cell:r=>r.isDeleted?'已归档':'有效'},{key:'action2',header:'操作',cell:r=><div className="flex gap-1"><Button size="sm" variant="outline" onClick={()=>setDetail(r.id)}>详情</Button><Button size="sm" variant="outline" disabled={!!r.isDeleted||busy} onClick={()=>ask([r.id])}>归档</Button></div>}]} renderCard={r=><div className="space-y-2"><strong>#{r.id} {r.bizType} / {r.bizId??'—'}</strong><Facts values={[[ '操作 / 状态',operationText(r)],['操作人',`${r.userId??'—'} / ${r.roleCode??'—'}`],['时间',r.createdAt],['归档',r.isDeleted?'已归档':'有效']]}/><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={()=>setDetail(r.id)}>详情</Button><Button size="sm" variant="outline" disabled={!!r.isDeleted||busy} onClick={()=>ask([r.id])}>归档</Button></div></div>}/>
+    {detail!==null&&<AuditDetail key={`${kind}:${detail}`} kind={kind} id={detail} onClose={()=>setDetail(null)}/>}
+  </div>
+}

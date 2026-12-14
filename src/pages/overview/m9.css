@@ -1,0 +1,4 @@
+/* M9 局部表单样式；不修改全局主题。 */
+.m9-input { width:100%; min-width:0; border:1px solid var(--border); border-radius:6px; background:var(--background); color:var(--foreground); padding:8px; font-size:14px; }
+.m9-input:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.m9-input:disabled { opacity:.6; }
