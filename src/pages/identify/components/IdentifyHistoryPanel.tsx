@@ -162,7 +162,6 @@ export function IdentifyHistoryPanel({
           ) : records.length === 0 ? (
             <EmptyState
               title="还没有识别记录"
-              description="完成一次识别后，这里会保留任务与候选结果，失败任务可一键重试。"
             />
           ) : (
             <div className="space-y-2">
@@ -251,7 +250,6 @@ export function IdentifyHistoryPanel({
         ) : records.length === 0 ? (
           <EmptyState
             title="还没有识别记录"
-            description="完成一次识别后，这里会保留任务与候选结果，失败任务可一键重试。"
           />
         ) : (
           <div className="overflow-hidden rounded-xl border border-border">

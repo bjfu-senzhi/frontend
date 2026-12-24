@@ -4,7 +4,6 @@ import { AudioLines, Database, Loader2, Play, ScanSearch, Sparkles } from 'lucid
 import { toast } from 'sonner'
 import { createIdentifyTask, getIdentifyTask, retryIdentifyTask } from '@/api/identify'
 import { getFilePreviewUrl } from '@/api/file'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -49,7 +48,6 @@ export function IdentifyPage({ mode = 'IMAGE', mobile = false }: IdentifyPagePro
   const [saveOpen, setSaveOpen] = useState(false)
   const [refreshToken, setRefreshToken] = useState(0)
 
-  // 后端是同步执行：创建接口返回时任务已经跑完，所以这里不需要轮询，直接查一次详情即可
   const loadTask = async (taskId: number) => {
     setTaskLoading(true)
     setSavedSampleId(null)
@@ -61,7 +59,6 @@ export function IdentifyPage({ mode = 'IMAGE', mobile = false }: IdentifyPagePro
       setTaskLoading(false)
     }
   }
-
   const startIdentify = async () => {
     if (!file) {
       toast.error('请先上传要识别的文件')
@@ -105,9 +102,6 @@ export function IdentifyPage({ mode = 'IMAGE', mobile = false }: IdentifyPagePro
         <CardTitle className="flex items-center gap-2 text-base">
           {isAudio ? <AudioLines className="size-4" /> : <ScanSearch className="size-4" />}
           {isAudio ? '知音辨识工作台' : '识图工作台'}
-          <Badge variant="outline" className="ml-1 text-[11px]">
-            上传只存文件，识别不入样本库
-          </Badge>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 pt-4">
@@ -180,12 +174,7 @@ export function IdentifyPage({ mode = 'IMAGE', mobile = false }: IdentifyPagePro
 
         {!isAudio ? (
           <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 px-3 py-2.5">
-            <div>
-              <p className="text-sm font-medium">演示失败分支</p>
-              <p className="text-xs text-muted-foreground">
-                仅模拟引擎生效，用于演示失败原因与“重试新建任务”
-              </p>
-            </div>
+            <p className="text-sm font-medium">演示失败分支</p>
             <Checkbox
               checked={simulateFail}
               onCheckedChange={(checked) => setSimulateFail(Boolean(checked))}
@@ -217,9 +206,6 @@ export function IdentifyPage({ mode = 'IMAGE', mobile = false }: IdentifyPagePro
           >
             清空结果
           </Button>
-          <span className="text-xs text-muted-foreground">
-            当前引擎：本地模拟（结果带"模拟结果"标识，可复现）
-          </span>
         </div>
       </CardContent>
     </Card>
@@ -290,11 +276,6 @@ export function IdentifyPage({ mode = 'IMAGE', mobile = false }: IdentifyPagePro
           {isAudio ? <AudioLines className="size-5" /> : <Play className="size-5" />}
           {isAudio ? '知音辨识' : '识图识别'}
         </h1>
-        <p className="text-sm text-muted-foreground">
-          {isAudio
-            ? '上传鸟类或野生动物音频，播放试听并发起声纹辨识；结果可转存为音频样本。'
-            : '支持动物、植物、个体比对与无人机计数四类识别；识别结果转存后才进入样本库。'}
-        </p>
       </header>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">

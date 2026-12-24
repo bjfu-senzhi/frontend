@@ -64,9 +64,7 @@ export function SampleDetailDialog({
             样本详情
             {sample ? <span className="ml-2 text-sm font-normal text-muted-foreground">#{sample.id}</span> : null}
           </DialogTitle>
-          <DialogDescription>
-            样本是平台里“可统计、可复核、可追溯”的最小媒体单位，一份文件只对应一条样本。
-          </DialogDescription>
+          <DialogDescription className="sr-only">样本详情</DialogDescription>
         </DialogHeader>
 
         {loading || !sample ? (

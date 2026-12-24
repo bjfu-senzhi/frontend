@@ -80,7 +80,7 @@ export function SaveSampleDialog({
         <DialogHeader>
           <DialogTitle>保存为物种样本</DialogTitle>
           <DialogDescription>
-            同一文件只对应一条样本。留空物种则进入“待鉴定”，后续可补充；已确定物种且与既有样本不一致时会被拒绝。
+            留空物种将保存为待鉴定样本。
           </DialogDescription>
         </DialogHeader>
 
@@ -97,15 +97,10 @@ export function SaveSampleDialog({
             <Input
               id="sample-species"
               inputMode="numeric"
-              placeholder="例如 29，留空即为待鉴定"
+              placeholder="例如 29"
               value={speciesId}
               onChange={(event) => setSpeciesId(event.target.value)}
             />
-            {task?.results[0]?.speciesId ? null : (
-              <p className="text-xs text-muted-foreground">
-                当前识别结果的 speciesId 仍为空（M2 物种表回填前），直接保存会进入待鉴定队列。
-              </p>
-            )}
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="sample-remark">备注</Label>

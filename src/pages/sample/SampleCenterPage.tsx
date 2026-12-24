@@ -374,7 +374,7 @@ export function SampleCenterPage({ mobile = false }: SampleCenterPageProps) {
           onBatchDelete={() => setDeleteOpen(true)}
           canBatchDelete
           emptyTitle="还没有样本"
-          emptyDescription="识别结果保存或现场观察上报后，会在这里形成可统计的样本。"
+          emptyDescription=""
           renderCard={(row) => (
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
@@ -415,12 +415,7 @@ export function SampleCenterPage({ mobile = false }: SampleCenterPageProps) {
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-xl font-semibold tracking-tight">样本中心</h1>
-          <p className="text-sm text-muted-foreground">
-            图像与音频样本的统一台账：一份媒体只对应一条样本，待鉴定样本可后续补种物种。
-          </p>
-        </div>
+        <h1 className="text-xl font-semibold tracking-tight">样本中心</h1>
       </header>
 
       {statsRow}
@@ -447,7 +442,7 @@ export function SampleCenterPage({ mobile = false }: SampleCenterPageProps) {
         canBatchDelete
         batchDeleteLabel="批量删除样本"
         emptyTitle="还没有样本"
-        emptyDescription="识别结果保存或现场观察上报后，会在这里形成可统计的样本。"
+        emptyDescription=""
       />
 
       {deleteDialog}

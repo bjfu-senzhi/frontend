@@ -70,7 +70,6 @@ export function TaskResultPanel({
       <EmptyState
         icon={<ScanSearch className="size-6" />}
         title="还没有识别任务"
-        description="先在左侧上传图片或音频，选择识别类型后点击“开始识别”。上传只产生文件，识别只产生任务与候选，不会自动写入样本库。"
       />
     )
   }
@@ -100,7 +99,7 @@ export function TaskResultPanel({
         {isRunning ? (
           <div className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2.5 text-sm text-amber-800">
             <Loader2 className="size-4 animate-spin" />
-            任务执行中，页面每秒自动刷新一次结果…
+            任务执行中…
           </div>
         ) : null}
 
@@ -113,7 +112,7 @@ export function TaskResultPanel({
             {onRetry ? (
               <Button type="button" size="sm" variant="outline" onClick={onRetry}>
                 <RotateCcw className="size-3.5" />
-                重试一次（新建任务，保留原结果）
+                重试一次
               </Button>
             ) : null}
           </div>
@@ -177,24 +176,19 @@ export function TaskResultPanel({
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
-              <p className="text-xs text-muted-foreground">
-                保存观察/转存样本后才会写入样本库；同一文件重复保存会返回同一条样本。
-              </p>
-              <div className="flex items-center gap-2">
-                {savedSampleId ? (
-                  <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-800">
-                    <CheckCircle2 className="size-3" />
-                    已保存为样本 #{savedSampleId}
-                  </Badge>
-                ) : null}
-                {onSave ? (
-                  <Button type="button" size="sm" onClick={onSave}>
-                    <Target className="size-3.5" />
-                    保存为样本
-                  </Button>
-                ) : null}
-              </div>
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border/60 pt-3">
+              {savedSampleId ? (
+                <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-800">
+                  <CheckCircle2 className="size-3" />
+                  已保存为样本 #{savedSampleId}
+                </Badge>
+              ) : null}
+              {onSave ? (
+                <Button type="button" size="sm" onClick={onSave}>
+                  <Target className="size-3.5" />
+                  保存为样本
+                </Button>
+              ) : null}
             </div>
           </>
         ) : null}
